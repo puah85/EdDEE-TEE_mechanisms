@@ -1,0 +1,2637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mechanisms</title>
+<meta name="claude:search" content="Interactive landing page for twelve mechanisms such as gears, linkages, cams and pulleys. Students build each one on a 3D pegboard to unlock its page, which shows a working model, the motion it changes and where it is used. Progress stays in the browser.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: workshop pegboard. Parts rack on the left, a 3D board on the right, controls in a slim top bar. */
+:root{
+  --bg:#eceff3; --panel:#ffffff; --panel-2:#f5f7f9; --ink:#17202a; --muted:#596574; --line:#d6dce3;
+  --accent:#0f6b63; --accent-ink:#ffffff; --amber:#d97706; --danger:#b42318;
+  --teeth:#14b8a6; --pin:#4ade80; --metal:#a7b0ba; --fixed:#2a3441; --cam:#7c3aed; --belt:#ea580c;
+  --board:#e3e8ed; --grid:#cdd5dd; --grid-major:#aeb9c5;
+  --ok-bg:#e3f5ee; --ok-ink:#0f5e44; --warn-bg:#fdf0dc; --warn-ink:#8a4b05; --idle-bg:#eef1f4; --idle-ink:#4b5867;
+  --f-display:"Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f141a; --panel:#161d25; --panel-2:#1b232c; --ink:#e5eaef; --muted:#93a0ad; --line:#27323d;
+  --accent:#2bc3b1; --accent-ink:#06201d; --amber:#f59e0b; --danger:#f97066;
+  --teeth:#22c7b4; --pin:#4ade80; --metal:#8e98a4; --fixed:#dbe2ea; --cam:#a78bfa; --belt:#fb923c;
+  --board:#18202a; --grid:#25303b; --grid-major:#34424f;
+  --ok-bg:#12302a; --ok-ink:#7ee2c2; --warn-bg:#3a2a10; --warn-ink:#fbc46a; --idle-bg:#1e2730; --idle-ink:#a7b3bf;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f141a; --panel:#161d25; --panel-2:#1b232c; --ink:#e5eaef; --muted:#93a0ad; --line:#27323d;
+  --accent:#2bc3b1; --accent-ink:#06201d; --amber:#f59e0b; --danger:#f97066;
+  --teeth:#22c7b4; --pin:#4ade80; --metal:#8e98a4; --fixed:#dbe2ea; --cam:#a78bfa; --belt:#fb923c;
+  --board:#18202a; --grid:#25303b; --grid-major:#34424f;
+  --ok-bg:#12302a; --ok-ink:#7ee2c2; --warn-bg:#3a2a10; --warn-ink:#fbc46a; --idle-bg:#1e2730; --idle-ink:#a7b3bf;
+  color-scheme:dark}
+
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;overflow:hidden}
+*{box-sizing:border-box}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.app{height:100%;display:grid;grid-template-rows:auto 1fr;gap:12px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px}
+
+/* Top bar */
+.top{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap}
+.brand{display:flex;flex-direction:column;min-width:0;margin-right:auto}
+.brand h1{font-family:var(--f-display);font-weight:700;font-size:1.45rem;letter-spacing:.01em;margin:0;line-height:1.1;text-wrap:balance}
+.brand p{margin:2px 0 0;color:var(--muted);font-size:.88rem}
+.controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:8px;height:36px;padding:0 12px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:500;font-size:.9rem}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);min-width:84px;justify-content:center}
+.btn.warn{color:var(--danger);border-color:var(--danger)}
+.btn svg{width:16px;height:16px}
+.rpm{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:8px;height:36px;padding:0 10px}
+.rpm label{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+.rpm input{width:110px;accent-color:var(--accent)}
+.rpm output{font-family:var(--f-mono);font-size:.85rem;min-width:2ch;text-align:right;font-variant-numeric:tabular-nums}
+
+/* Main */
+.main{display:grid;grid-template-columns:236px 1fr;gap:12px;min-height:0}
+.rack{background:var(--panel);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;min-height:0;overflow:auto}
+.rack h2{font-family:var(--f-display);font-size:.82rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0;padding:14px 14px 6px;font-weight:700}
+.parts{display:flex;flex-direction:column;gap:10px;padding:6px 12px 12px}
+.part{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;background:var(--panel-2);border:1px solid var(--line);border-radius:10px;cursor:grab;touch-action:none;user-select:none;overflow:hidden;text-align:left}
+.part:hover{border-color:var(--accent)}
+.part:active{cursor:grabbing}
+.part canvas{display:block;width:100%;height:112px}
+.part span{font-family:var(--f-display);font-weight:700;font-size:1.05rem;padding:6px 12px 9px;border-top:1px solid var(--line)}
+.legend{padding:4px 14px 14px;display:flex;flex-direction:column;gap:8px;font-size:.85rem;color:var(--muted);border-top:1px solid var(--line);margin-top:auto}
+.legend h3{font-family:var(--f-display);font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;margin:12px 0 2px;font-weight:700}
+.key{display:flex;align-items:center;gap:8px;line-height:1.3}
+.sw{width:14px;height:14px;border-radius:4px;flex:none}
+.legend ul{margin:0;padding-left:16px;display:flex;flex-direction:column;gap:4px;line-height:1.35}
+
+.stage{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;min-height:0;background:var(--board)}
+.stage canvas{display:block;width:100%;height:100%;touch-action:none}
+.status{position:absolute;left:12px;top:12px;max-width:calc(100% - 24px);padding:6px 11px;border-radius:999px;font-size:.85rem;font-weight:500;display:flex;align-items:center;gap:7px;pointer-events:none}
+.status::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+.status.ok{background:var(--ok-bg);color:var(--ok-ink)}
+.status.warn{background:var(--warn-bg);color:var(--warn-ink)}
+.status.idle{background:var(--idle-bg);color:var(--idle-ink)}
+.hint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-size:.82rem;padding:5px 11px;border-radius:6px;pointer-events:none;white-space:nowrap;opacity:0;transition:opacity .15s}
+.hint.on{opacity:1}
+
+/* Pop-out menu (compact) */
+.menu{position:absolute;width:196px;max-height:calc(100% - 16px);overflow-y:auto;overscroll-behavior:contain;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgb(0 0 0 / .14);padding:8px;display:flex;flex-direction:column;gap:6px;font-size:.85rem;z-index:5}
+.menu-head{display:flex;align-items:center;justify-content:space-between;padding:0 2px 4px;border-bottom:1px solid var(--line)}
+.menu-head strong{font-family:var(--f-display);font-size:.95rem;letter-spacing:.02em}
+.menu-head .x{border:0;background:none;width:24px;height:24px;border-radius:6px;cursor:pointer;font-size:1.1rem;line-height:1;color:var(--muted)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:28px}
+label.row{justify-content:flex-start;cursor:pointer}
+label.row input{accent-color:var(--accent);width:16px;height:16px;margin:0}
+.stepper{display:flex;align-items:center;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.stepper button{border:0;background:var(--panel-2);width:28px;height:26px;cursor:pointer;font-size:1rem}
+.stepper button:disabled{opacity:.4;cursor:default}
+.stepper output{font-family:var(--f-mono);font-size:.8rem;min-width:44px;text-align:center;font-variant-numeric:tabular-nums}
+.note{color:var(--muted);font-size:.78rem;line-height:1.3}
+.small-btn{border:1px solid var(--line);background:var(--panel-2);border-radius:7px;height:28px;cursor:pointer;font-size:.82rem}
+.small-btn.danger{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 40%,var(--line))}
+
+.ghost{position:fixed;pointer-events:none;z-index:20;background:var(--accent);color:var(--accent-ink);padding:4px 10px;border-radius:6px;font-size:.82rem;font-weight:600;transform:translate(-50%,-140%)}
+
+/* a short embed frame (e.g. Google Sites): let the page scroll and keep the board a usable size */
+@media (max-height:700px) and (min-width:761px){
+  body{overflow:auto}
+  .app{height:auto}
+  .main{height:480px}
+}
+@media (max-width:760px){
+  body{overflow:auto}
+  .app{height:auto;min-height:100%}
+  .main{grid-template-columns:1fr;grid-template-rows:auto 62vh}
+  .rack{flex-direction:column;overflow:visible}
+  .parts{flex-direction:row}
+  .part{flex:1;min-width:0}
+  .part canvas{height:84px}
+  .legend{display:none}
+  .rpm input{width:80px}
+}
+@media (prefers-reduced-motion:reduce){.hint{transition:none}}
+</style>
+<style>
+/* page reset */
+[hidden]{display:none!important}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box;height:100%}
+body{margin:0}
+img{max-width:100%}
+</style>
+</head>
+<body data-view="home">
+
+
+<main id="home" class="view">
+  <div class="hero">
+    <div><h1>Mechanisms</h1><p>Build a mechanism on the board to unlock it. Its page then opens with a working model.</p></div>
+    <div><span class="tally" id="tally"></span><div class="pegs" id="pegs" aria-hidden="true"></div><button class="btn" id="goBoard">Open the board</button></div>
+  </div>
+  <form class="codebar" id="codeForm"><p id="codeSay"></p><label for="codeIn">Have a code?</label><input id="codeIn" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="4 characters"><button class="btn">Get my unlocks back</button><span id="codeMsg" role="status"></span></form>
+  <div id="groups"></div>
+  <div class="foot"><span id="savedSay"></span><button class="link-btn" id="startOver">Clear my progress</button><span>Created with AI (Claude). Checked and adapted by Site Owner EdP.</span></div>
+</main>
+<main id="mech" class="view">
+  <div class="mtop"><button class="btn" id="mBack">All mechanisms</button><button class="btn" id="mPrev">Previous</button><button class="btn" id="mNext">Next</button></div>
+  <div class="mbody">
+    <div><div class="demo" id="demo"></div><div class="dctl" id="dctl"><button class="btn primary" id="dPlay">Pause</button><button class="btn" id="dRev">Reverse</button><button class="btn" id="dBuild">Put it on the board</button></div></div>
+    <div class="info" id="info"></div>
+  </div>
+</main>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <h1>Mechanism Board</h1>
+      <p>Pause to build: place and join parts. Play to run: drive it, or work it by hand.</p>
+      <p>Made by EdP in collaboration with AI (Claude).</p>
+    </div>
+    <div class="controls">
+      <button class="btn" id="toHome">All mechanisms</button>
+      <button class="btn primary" id="play" aria-label="Pause"><svg viewBox="0 0 16 16" fill="currentColor" id="playIcon"><rect x="3" y="2" width="3.5" height="12" rx="1"/><rect x="9.5" y="2" width="3.5" height="12" rx="1"/></svg><span id="playLbl">Pause</span></button>
+      <button class="btn" id="reverse" title="Reverse driver direction"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M13 8a5 5 0 1 1-1.5-3.6"/><path d="M12 1.8v3h-3"/></svg><span id="revLbl">Anticlockwise</span></button>
+      <div class="rpm"><label for="rpm">RPM</label><input type="range" id="rpm" min="1" max="30" value="8"><output id="rpmOut">8</output></div>
+      <button class="btn" id="resetView" title="Reset camera">Reset view</button>
+      <button class="btn" id="clear">Clear board</button>
+    </div>
+  </header>
+
+  <div class="main">
+    <aside class="rack">
+      <h2>Parts</h2>
+      <div class="parts">
+        <button class="part" data-type="gear" id="partGear"><canvas id="thumbGear"></canvas><span>Gear</span></button>
+        <button class="part" data-type="link" id="partLink"><canvas id="thumbLink"></canvas><span>Lever</span></button>
+        <button class="part" data-type="pivot"><canvas id="thumbPivot"></canvas><span>Fixed pivot</span></button>
+        <button class="part" data-type="slider"><canvas id="thumbSlider"></canvas><span>Slider</span></button>
+        <button class="part" data-type="rack"><canvas id="thumbRack"></canvas><span>Rack</span></button>
+        <button class="part" data-type="cam"><canvas id="thumbCam"></canvas><span>Cam</span></button>
+        <button class="part" data-type="follower"><canvas id="thumbFollower"></canvas><span>Follower</span></button>
+        <button class="part" data-type="pulley"><canvas id="thumbPulley"></canvas><span>Pulley</span></button>
+      </div>
+      <div class="legend">
+        <h3>Colour key</h3>
+        <div class="key"><span class="sw" style="background:var(--teeth)"></span>Teeth: gears and racks mesh together</div>
+        <div class="key"><span class="sw" style="background:var(--cam)"></span>Cam edge and follower tip: the follower rides on the cam</div>
+        <div class="key"><span class="sw" style="background:var(--belt)"></span>Pulley rim and belt: a belt runs between pulleys</div>
+        <div class="key"><span class="sw" style="background:var(--pin)"></span>Pins and holes: join levers to gears and to each other</div>
+        <div class="key"><span class="sw" style="background:var(--amber)"></span>Driver: the gear or lever that starts the motion</div>
+        <div class="key"><span class="sw" style="background:var(--fixed)"></span>Fixed pivot: lever hole pinned to the board</div>
+        <h3>How to</h3>
+        <ul>
+          <li>Drag a part from here onto the board.</li>
+          <li>Bring two gears close and they snap into mesh. A gear also meshes with a rack.</li>
+          <li>Drop a gear onto another gear's or a pulley's axle to stack them. Stacked parts turn together, making a compound gear train.</li>
+          <li>Green dots can join several parts. Drag a fixed pivot or slider onto a lever hole, or a rack end onto a slider. Parts keep their joints when you move them.</li>
+          <li>Drag a follower next to a cam, or a cam onto a gear's axle.</li>
+          <li>Tap a pulley and choose Add belt, then tap another pulley. Drop a pulley on a gear's axle to drive it from the gear. A pulley's green dots take levers too.</li>
+          <li>Drag any lever hole onto a gear pin, or onto another lever's hole to join them. Levers joined together make a linkage.</li>
+          <li>Pins work on gears facing the board with a flush shaft.</li>
+          <li>Tap a gear's Axis button to turn it Z → X → Y for right-angle meshes.</li>
+          <li>Tap a lever, then tap its hole numbers to mark fixed pivots (●) and moving joints (○).</li>
+          <li>Press Play, then drag a gear or lever to work the mechanism by hand. Pause to build again.</li>
+          <li>Tap a part for its options. Drag empty space to orbit, scroll to zoom.</li>
+        </ul>
+      </div>
+    </aside>
+
+    <section class="stage" id="stage">
+      <div class="status idle" id="status">Loading…</div>
+      <div class="hint" id="hint"></div>
+      <div class="menu" id="menu" hidden>
+        <div class="menu-head"><strong id="mTitle">Gear 1</strong><button class="x" id="mClose" aria-label="Close menu">×</button></div>
+        <div id="mGear" class="msec">
+          <label class="row"><input type="checkbox" id="mDriver"> Driver (starts motion)</label>
+          <div class="row"><span>Axis</span><button class="axis-btn" id="mAxis" title="Tap to cycle Z → X → Y">Z</button></div>
+          <div class="note" id="mAxisNote"></div>
+          <div class="row"><span>Teeth</span><div class="stepper"><button id="mTeethDn" aria-label="Fewer teeth">−</button><output id="mTeeth">20</output><button id="mTeethUp" aria-label="More teeth">+</button></div></div>
+          <label class="row"><input type="checkbox" id="mShaft"> Shaft sticks out</label>
+          <div class="note" id="mGearNote"></div>
+        </div>
+        <div id="mLink" class="msec">
+          <label class="row"><input type="checkbox" id="mLDriver"> Driver (starts motion)</label>
+          <div class="note" id="mDriveNote" hidden></div>
+          <label class="row" id="mRotRow" hidden><input type="checkbox" id="mLRotate"> Turns full circle (crank)</label>
+          <div class="row"><span>Length</span><div class="stepper"><button id="mLenDn" aria-label="Shorter">−</button><output id="mLen">2.0</output><button id="mLenUp" aria-label="Longer">+</button></div></div>
+          <div class="note" id="mSpacing"></div>
+          <div class="row"><span>Joints</span><div class="holes" id="mHoles"></div></div>
+          <div class="note">Tap a hole: <b class="jk fixed">●</b> fixed pivot, <b class="jk">○</b> moving joint.</div>
+          <div class="note" id="mLinkNote"></div>
+          <button class="small-btn" id="mDetach">Detach all holes</button>
+        </div>
+        <div id="mExtra" class="msec"></div>
+        <button class="small-btn danger" id="mRemove">Remove</button>
+      </div>
+      <div class="toast" id="toast" hidden role="status" aria-live="polite"><span class="toast-k">Unlocked</span><strong id="toastName"></strong><span id="toastFact"></span><button class="link-btn" id="toastGo">Open its page</button></div>
+    </section>
+  </div>
+
+  <section class="unlocks" aria-labelledby="unlocksTitle">
+    <div class="unlocks-head">
+      <h2 id="unlocksTitle">Mechanisms unlocked</h2>
+      <span class="count" id="unlockCount">0 of 12</span>
+      <span class="unlock-tip">Drag an unlocked mechanism onto the board to add it, ready to run.</span>
+      <button class="link-btn" id="unlockReset">Reset</button>
+    </div>
+    <div class="badges" id="badges"></div>
+  </section>
+</div>
+<style>
+.app{grid-template-rows:auto minmax(0,1fr) auto}
+.msec{display:flex;flex-direction:column;gap:6px}
+.parts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.part canvas{height:68px}
+.part span{font-size:.9rem;padding:4px 8px 6px}
+.graph{position:absolute;right:12px;bottom:12px;width:250px;max-width:calc(100% - 24px);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:4px;pointer-events:none;z-index:4}
+.graph-h{font-size:.76rem;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.graph canvas{display:block;width:100%;height:112px}
+.holes{display:flex;gap:4px}
+.holes button{width:26px;height:26px;border-radius:50%;border:2px solid var(--pin);background:transparent;cursor:pointer;font-family:var(--f-mono);font-size:.72rem;line-height:1;padding:0;color:var(--ink)}
+.holes button.joined{background:color-mix(in srgb,var(--pin) 30%,transparent)}
+.holes button.fixed{background:var(--fixed);border-color:var(--fixed);color:var(--bg)}
+.holes button:disabled{opacity:.45;cursor:not-allowed}
+.jk{font-weight:700;color:var(--pin)}
+.jk.fixed{color:var(--fixed)}
+
+.unlocks{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.unlocks-head{display:flex;align-items:baseline;gap:10px}
+.unlocks-head h2{font-family:var(--f-display);font-size:.82rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0;font-weight:700}
+.count{font-family:var(--f-mono);font-size:.78rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.link-btn{margin-left:auto;border:0;background:none;color:var(--muted);font-size:.8rem;cursor:pointer;text-decoration:underline;text-underline-offset:2px;padding:2px 4px}
+.badges{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:thin}
+.unlock-tip{font-size:.78rem;color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.badge{flex:0 0 112px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 6px 7px;border-radius:9px;border:1px dashed var(--line);background:var(--panel-2);color:var(--muted);min-width:0;font:inherit;text-align:center}
+.badge img,.badge .ic{width:100%;height:62px;object-fit:contain;display:grid;place-items:center;-webkit-user-drag:none;user-select:none;pointer-events:none}
+.badge .ic svg{width:18px;height:18px}
+.badge b{font-family:var(--f-display);font-size:.76rem;font-weight:600;line-height:1.15;color:var(--muted)}
+.badge.on{border:1px solid var(--accent);background:var(--panel);cursor:grab;touch-action:none;user-select:none}
+.badge.on:hover{box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 25%,transparent)}
+.badge.on:active{cursor:grabbing}
+.badge.on b{color:var(--ink)}
+.badge.fresh{animation:pop .6s ease-out}
+@keyframes pop{0%{transform:scale(.94)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
+
+.toast{position:absolute;left:50%;top:52px;cursor:pointer;transform:translateX(-50%);width:min(340px,calc(100% - 24px));background:var(--panel);border:2px solid var(--accent);border-radius:12px;box-shadow:0 10px 30px rgb(0 0 0 / .18);padding:10px 14px;display:flex;flex-direction:column;gap:2px;z-index:6;animation:drop .35s ease-out}
+.toast-k{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.toast strong{font-family:var(--f-display);font-size:1.3rem;line-height:1.15}
+.toast span:last-child{font-size:.84rem;color:var(--muted);line-height:1.35}
+@keyframes drop{from{transform:translate(-50%,-10px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
+@media (prefers-reduced-motion:reduce){.toast,.badge.fresh{animation:none}}
+@media (max-width:760px){.app{grid-template-rows:auto auto auto}.unlock-tip{display:none}.parts{grid-template-columns:repeat(4,1fr)}.graph{width:190px}.graph canvas{height:84px}}
+.axis-btn{border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);border-radius:999px;height:26px;min-width:64px;padding:0 10px;cursor:pointer;font-family:var(--f-mono);font-size:.8rem;display:inline-flex;align-items:center;gap:6px;justify-content:center}
+.axis-btn::before{content:"⟳";font-family:var(--f-body)}
+</style>
+<style>
+body:not([data-view=board]){overflow:auto}
+body:not([data-view=board]) .app,body:not([data-view=home]) #home,body:not([data-view=mech]) #mech{display:none}
+.toast #toastFact{font-size:.84rem;color:var(--muted);line-height:1.35}
+.toast .link-btn{margin:4px 0 0;padding:4px 0;align-self:flex-start;color:var(--accent);font-weight:600;font-size:.88rem}
+.view{--gut:max(16px,4vw);padding-bottom:28px;font-size:16px;line-height:1.5}
+.view h1{font:700 clamp(2rem,5vw,3rem)/1.05 var(--f-display);margin:0;text-wrap:balance}
+.view h2{font:700 1.35rem/1.2 var(--f-display);margin:0 0 10px}
+.view p{margin:0;max-width:62ch}
+.view .btn{height:44px;padding:0 16px;font-size:1rem}
+.hero{background:var(--accent);color:var(--accent-ink);padding:26px var(--gut) 24px;display:flex;flex-wrap:wrap;gap:18px 40px;align-items:flex-end;justify-content:space-between}
+.hero>div{flex:1 1 320px;display:grid;gap:8px}
+.hero .btn{background:var(--panel);color:var(--ink);border-color:transparent;justify-self:start;font-weight:600}
+.tally{font:700 1.5rem/1.1 var(--f-display)}
+.pegs{display:flex;gap:6px}
+.pegs i{flex:1;height:14px;border-radius:7px;border:2px solid currentColor;opacity:.55}
+.pegs i.on{background:currentColor;opacity:1}
+.grp{padding:22px var(--gut) 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:12px}
+.card{display:flex;flex-direction:column;text-align:left;padding:0;border-radius:12px;border:1px solid var(--accent);background:var(--panel);cursor:pointer;overflow:hidden;min-width:0}
+.card:hover{box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 35%,transparent)}
+.card .pic{height:120px;display:grid;place-items:center;background:var(--board) radial-gradient(circle,var(--grid-major) 1.6px,transparent 2px) 0 0/20px 20px;color:var(--muted)}
+.card img{height:104px;max-width:92%;object-fit:contain}
+.card .pic svg{width:30px;height:30px}
+.card b{font:700 1.12rem/1.2 var(--f-display);padding:10px 14px 2px}
+.card span:last-child{padding:0 14px 12px;font-size:.9rem;color:var(--muted);line-height:1.35}
+.card.off{border:1px dashed var(--muted);background:var(--panel-2)}
+.foot{padding:26px var(--gut) 0;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;font-size:.88rem;color:var(--muted)}
+.foot .link-btn{margin:0;padding:10px 0;font-size:.88rem}
+.codebar{background:var(--panel);border-bottom:1px solid var(--line);padding:12px var(--gut);display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.codebar p{flex:1 1 300px}
+.codebar p b{font:500 1.15rem var(--f-mono);letter-spacing:.08em;background:var(--warn-bg);color:var(--warn-ink);padding:3px 9px;border-radius:6px}
+.codebar input{width:130px;height:44px;border:1px solid var(--muted);border-radius:8px;padding:0 12px;font:500 16px var(--f-mono);background:var(--panel-2);color:var(--ink);text-transform:uppercase}
+.codebar input::placeholder{text-transform:none;font:400 14px var(--f-body);color:var(--muted)}
+.codebar #codeMsg:empty{display:none}
+.mtop{display:flex;flex-wrap:wrap;gap:8px;padding:14px var(--gut)}
+.mtop .btn:nth-child(2){margin-left:auto}
+.mbody{padding:0 var(--gut);display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px 32px;align-items:start}
+.demo{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;aspect-ratio:16/10;background:var(--board) radial-gradient(circle,var(--grid-major) 1.6px,transparent 2px) 0 0/24px 24px;display:grid;place-items:center;color:var(--muted)}
+.demo canvas{display:block;width:100%!important;height:100%!important}
+.demo>svg{width:72px;height:72px}
+.dctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.info{display:grid;gap:16px}
+.state{justify-self:start;padding:4px 12px;border-radius:99px;font-weight:600;font-size:.9rem;background:var(--idle-bg);color:var(--idle-ink)}
+.state.on{background:var(--ok-bg);color:var(--ok-ink)}
+.io{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.io div{display:flex;align-items:center;gap:8px;font-weight:600}
+.io svg{width:40px;height:40px;color:var(--accent)}
+.info h2{margin:0 0 3px;font-size:1.1rem}
+@media(max-width:700px){.mbody{grid-template-columns:minmax(0,1fr)}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.card .pic{height:92px}.card img{height:80px}}
+</style>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(() => {
+'use strict';
+if (!window.THREE || !THREE.OrbitControls) {
+  const st = document.getElementById('status');
+  st.className = 'status warn';
+  st.textContent = 'The 3D library didn\u2019t load, so the board can\u2019t start. Put three.min.js and OrbitControls.js in the same folder as this page.';
+  return;
+}
+const $ = id => document.getElementById(id);
+const V2 = THREE.Vector2, V3 = THREE.Vector3;
+const TAU = Math.PI * 2;
+const MOD = 0.1, GEAR_T = 0.3, LINK_Z = 0.27, BOARD_Z = -0.46;
+const TOL_MESH = 0.45, TOL_PIN = 0.25, MIN_L = 1.2, MAX_L = 9;
+const HOLES = 5, LAST = HOLES - 1;
+const rp = N => MOD * N / 2, rr = N => rp(N) - 1.25 * MOD, ra = N => rp(N) + MOD, rdot = N => rr(N) * 0.62;
+const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+const mod = (a, m) => ((a % m) + m) % m;
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* Axis frames: e1 x e2 = axis, so rotor.rotation.z is a right-handed turn about the axis. */
+const AX = {
+  z: { v: new V3(0, 0, 1), e1: new V3(1, 0, 0), e2: new V3(0, 1, 0), desc: 'Faces the board. Pins can take links.' },
+  x: { v: new V3(1, 0, 0), e1: new V3(0, 1, 0), e2: new V3(0, 0, 1), desc: 'Stands on edge, axle left–right. Meshes at right angles with a Z gear.' },
+  y: { v: new V3(0, 1, 0), e1: new V3(0, 0, 1), e2: new V3(1, 0, 0), desc: 'Lies flat, axle up–down. Meshes at right angles with a Z gear.' },
+};
+const AX_ORDER = ['z', 'x', 'y'];
+for (const k in AX) { const a = AX[k]; a.q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(a.e1, a.e2, a.v)); }
+
+/* ---------- theme ---------- */
+const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const col = n => new THREE.Color(cssVar(n) || '#888');
+
+/* ---------- renderer & scene ---------- */
+const stage = $('stage');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+stage.prepend(renderer.domElement);
+const canvas = renderer.domElement;
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 200);
+const CAM_HOME = new V3(1.8, 2.2, 12.5), TARGET_HOME = new V3(0.9, -0.3, 0);
+camera.position.copy(CAM_HOME);
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x445566, 0.75));
+const sun = new THREE.DirectionalLight(0xffffff, 0.75); sun.position.set(4, 7, 10); scene.add(sun);
+const fill = new THREE.DirectionalLight(0xffffff, 0.25); fill.position.set(-6, -3, 6); scene.add(fill);
+
+const boardMat = new THREE.MeshStandardMaterial({ roughness: 0.95, metalness: 0 });
+const board = new THREE.Mesh(new THREE.PlaneGeometry(80, 50), boardMat);
+board.position.z = BOARD_Z - 0.01; scene.add(board);
+let grid = null;
+
+const metal = () => new THREE.MeshStandardMaterial({ roughness: 0.55, metalness: 0.25 });
+const teethMat = new THREE.MeshStandardMaterial({ roughness: 0.45, metalness: 0.1 });
+const pinMat = new THREE.MeshStandardMaterial({ roughness: 0.4 });
+const pinOffMat = new THREE.MeshStandardMaterial({ color: 0x6b7480, roughness: 0.6 });
+const shaftMat = new THREE.MeshStandardMaterial({ color: 0x4b5563, roughness: 0.4, metalness: 0.5 });
+const driverMat = new THREE.MeshStandardMaterial({ roughness: 0.4, metalness: 0.3 });
+const fixedMat = new THREE.MeshStandardMaterial({ roughness: 0.5, metalness: 0.3 });
+const hitMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
+const metalMats = new Set();
+const thumbMetal = metal();
+
+let graphCol = {};
+function applyTheme() {
+  boardMat.color = col('--board');
+  teethMat.color = col('--teeth');
+  fixedMat.color = col('--fixed');
+  camMat.color = col('--cam');
+  beltMat.color = col('--belt');
+  graphCol = { line: cssVar('--line'), muted: cssVar('--muted'), cam: cssVar('--cam'), ink: cssVar('--ink'), accent: cssVar('--accent') };
+  pinMat.color = col('--pin'); pinMat.emissive = col('--pin').multiplyScalar(0.25);
+  driverMat.color = col('--amber'); driverMat.emissive = col('--amber').multiplyScalar(0.3);
+  metalMats.forEach(m => m.color = col('--metal'));
+  thumbMetal.color = col('--metal');
+  scene.background = col('--board');
+  if (grid) { scene.remove(grid); grid.geometry.dispose(); }
+  grid = new THREE.GridHelper(80, 160, col('--grid-major'), col('--grid'));
+  grid.rotation.x = Math.PI / 2; grid.position.z = BOARD_Z; scene.add(grid);
+}
+
+/* ---------- controls ---------- */
+// Registered BEFORE OrbitControls so grabbing a part can switch orbiting off.
+canvas.addEventListener('pointerdown', onDown);
+const controls = new THREE.OrbitControls(camera, canvas);
+controls.target.copy(TARGET_HOME);
+controls.enableDamping = true; controls.dampingFactor = 0.12;
+controls.minDistance = 4; controls.maxDistance = 26;
+controls.minPolarAngle = 0.6; controls.maxPolarAngle = 2.4;
+controls.minAzimuthAngle = -1.25; controls.maxAzimuthAngle = 1.25;
+controls.update();
+
+function resize() {
+  const r = stage.getBoundingClientRect();
+  renderer.setSize(r.width, r.height, false);
+  camera.aspect = r.width / Math.max(1, r.height); camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(stage);
+
+/* ---------- geometry ---------- */
+function gearRingGeo(N) {
+  const pitch = TAU / N, R = ra(N), r = rr(N), wr = 0.27 * pitch, wt = 0.12 * pitch;
+  const s = new THREE.Shape();
+  for (let i = 0; i < N; i++) {
+    const a = i * pitch;
+    [[r, a - wr], [R, a - wt], [R, a + wt], [r, a + wr]].forEach(([rad, ang], j) => {
+      const x = rad * Math.cos(ang), y = rad * Math.sin(ang);
+      (i === 0 && j === 0) ? s.moveTo(x, y) : s.lineTo(x, y);
+    });
+    s.lineTo(r * Math.cos(a + pitch / 2), r * Math.sin(a + pitch / 2));
+  }
+  s.closePath();
+  const h = new THREE.Path(); h.absarc(0, 0, r - 0.06, 0, TAU, true); s.holes.push(h);
+  const g = new THREE.ExtrudeGeometry(s, { depth: GEAR_T, bevelEnabled: false, curveSegments: 24 });
+  g.translate(0, 0, -GEAR_T / 2);
+  return g;
+}
+const cylZ = (r, h, seg = 32) => { const g = new THREE.CylinderGeometry(r, r, h, seg); g.rotateX(Math.PI / 2); return g; };
+const dotGeo = cylZ(0.075, 0.04, 20);
+const barGeo = new THREE.BoxGeometry(1, 0.2, 0.08);
+const postGeo = cylZ(0.075, 1, 16), plateGeo = new THREE.BoxGeometry(0.34, 0.34, 0.05);
+const capGeo = cylZ(0.1, 0.08, 24), endDotGeo = cylZ(0.065, 0.03, 20), endHitGeo = cylZ(0.18, 0.2, 16);
+const SHARED = new Set([dotGeo, barGeo, capGeo, endDotGeo, endHitGeo, postGeo, plateGeo]);
+function tag(mesh, comp, part) { mesh.userData.comp = comp; mesh.userData.part = part; return mesh; }
+
+/* ---------- model ---------- */
+let gears = [], links = [], nextGear = 1, nextLink = 1, pickables = [];
+// Basic parts beyond gears and levers. Pivots, sliders and followers each own one node that lever holes can join.
+let pivots = [], sliders = [], racks = [], cams = [], followers = [], pulleys = [], belts = [];
+const counters = { pivot: 1, slider: 1, rack: 1, cam: 1, follower: 1, pulley: 1, belt: 1 };
+const NAMES = { pivot: 'Pivot', slider: 'Slider', rack: 'Rack', cam: 'Cam', follower: 'Follower', pulley: 'Pulley' };
+const EXTRA = new Set(Object.keys(NAMES));
+const allComps = () => [...gears, ...links, ...pivots, ...sliders, ...racks, ...cams, ...followers, ...pulleys, ...belts];
+// a cam or pulley mounted on a gear's axle turns with that gear
+const mountedOn = (g, except) => cams.some(x => x !== except && x.gear === g) || pulleys.some(x => x !== except && x.gear === g);
+let selected = null;
+// Gears facing the board can stack on one axle. Each level sits STACK_DZ further out; stacked gears turn together.
+const STACK_DZ = GEAR_T + 0.06, MAX_LAYER = 2;
+const layerOf = g => g.layer || 0;
+const gearZ = g => g.axis === 'z' ? layerOf(g) * STACK_DZ : rp(g.N);
+const stackedOn = g => gears.filter(x => x.stackOn === g);
+const inStack = g => !!g.stackOn || stackedOn(g).length > 0;
+// a pulley's pins work while no gear covers its face; a gear's pins need it flat on the board with nothing on its axle
+const pinsActive = g => g.type === 'pulley' ? !stackedOn(g).length : (g.axis === 'z' && !g.protrude && !mountedOn(g) && !inStack(g) && layerOf(g) === 0);
+// keep stacked gears on their base's axle, one level up
+function syncStacks() {
+  for (let pass = 0; pass < MAX_LAYER + 1; pass++) gears.forEach(g => {
+    if (g.stackOn && !gears.includes(g.stackOn) && !pulleys.includes(g.stackOn)) g.stackOn = null;
+    if (g.stackOn) {
+      const b = g.stackOn; g.c.x = b.c.x; g.c.y = b.c.y;
+      g.layer = b.type === 'pulley' ? (b.gear ? layerOf(b.gear) + 1 : 1) + 1 : layerOf(b) + 1;
+    }
+  });
+  gears.forEach(g => {
+    if (g.axis !== 'z') return;
+    g.c.z = gearZ(g);
+    if ((g.builtLayer || 0) !== layerOf(g)) { buildGear(g); refreshPickables(); }
+  });
+}
+const aboveOf = g => { const out = []; let q = stackedOn(g); while (q.length) { out.push(...q); q = q.flatMap(stackedOn); } return out; };
+
+function buildGear(g, forThumb) {
+  const grp = g.group;
+  while (grp.children.length) { const c = grp.children[grp.children.length - 1]; grp.remove(c); c.traverse(o => { if (o.geometry && !SHARED.has(o.geometry)) o.geometry.dispose(); }); }
+  const rotor = new THREE.Group(); g.rotor = rotor; grp.add(rotor);
+  const r = rr(g.N);
+  rotor.add(tag(new THREE.Mesh(gearRingGeo(g.N), teethMat), g, 'gear'));
+  rotor.add(tag(new THREE.Mesh(cylZ(r - 0.06, GEAR_T * 0.9, 48), forThumb ? thumbMetal : g.plateMat), g, 'gear'));
+  const rd = rdot(g.N), live = forThumb || pinsActive(g);
+  for (let k = 0; k < 6; k++) {
+    const d = new THREE.Mesh(dotGeo, live ? pinMat : pinOffMat);
+    d.position.set(rd * Math.cos(k * Math.PI / 3), rd * Math.sin(k * Math.PI / 3), GEAR_T / 2 + 0.01);
+    rotor.add(tag(d, g, 'gear'));
+  }
+  const zFront = g.protrude ? 0.75 : GEAR_T / 2 + 0.005;
+  const zBack = forThumb ? -GEAR_T : (g.axis === 'z' ? BOARD_Z - layerOf(g) * STACK_DZ : -0.5);
+  g.builtLayer = layerOf(g);
+  const shaft = new THREE.Mesh(cylZ(0.11, zFront - zBack, 24), g.driver ? driverMat : shaftMat);
+  shaft.position.z = (zFront + zBack) / 2; g.shaft = shaft;
+  grp.add(tag(shaft, g, 'gear'));
+}
+function createGear(N, x, y, axis = 'z') {
+  const g = { id: 'g' + nextGear, label: 'Gear ' + nextGear++, type: 'gear', N, axis, c: new V3(x, y, 0), theta: 0, driver: false, protrude: false, group: new THREE.Group(), plateMat: metal(), ratio: null };
+  g.c.z = gearZ(g);
+  metalMats.add(g.plateMat); g.plateMat.color = col('--metal');
+  buildGear(g); scene.add(g.group); gears.push(g); refreshPickables(); return g;
+}
+
+const newNode = (p, fixed = false) => ({ pos: p.clone(), pin: null, held: false, fixed });
+const pinNode = (g, k) => ({ pos: pinPos(g, k), pin: { gear: g, k }, held: false, fixed: false });
+/* A lever is a rigid bar with 5 equally spaced holes. Its two end holes are always
+   tracked as nodes; a middle hole gets a node only while something is joined to it.
+   Nodes are shared: two levers joined at a hole hold the same node object. */
+function createLink(x0, y0, x1, y1) {
+  const layer = (nextLink - 1) % 3;
+  const l = { id: 'l' + nextLink, label: 'Lever ' + nextLink++, type: 'link', h: [newNode(new V2(x0, y0)), null, null, null, newNode(new V2(x1, y1))], L: Math.hypot(x1 - x0, y1 - y0), z: LINK_Z + layer * 0.09, group: new THREE.Group(), mat: metal() };
+  metalMats.add(l.mat); l.mat.color = col('--metal');
+  l.bar = tag(new THREE.Mesh(barGeo, l.mat), l, 'body'); l.group.add(l.bar);
+  l.caps = []; l.dots = []; l.hits = []; l.posts = [];
+  for (let e = 0; e < 2; e++) { const cap = tag(new THREE.Mesh(capGeo, l.mat), l, 'body'); l.group.add(cap); l.caps.push(cap); }
+  for (let i = 0; i < HOLES; i++) {
+    const dot = tag(new THREE.Mesh(endDotGeo, pinMat), l, 'hole' + i);
+    const hit = tag(new THREE.Mesh(endHitGeo, hitMat), l, 'hole' + i);
+    l.group.add(dot, hit); l.dots.push(dot); l.hits.push(hit);
+    const post = new THREE.Group(), rod = new THREE.Mesh(postGeo, fixedMat), plate = new THREE.Mesh(plateGeo, fixedMat);
+    post.add(rod, plate); post.visible = false; post.userData = { rod, plate }; l.group.add(post); l.posts.push(post);
+  }
+  scene.add(l.group); links.push(l); refreshPickables(); return l;
+}
+function refreshPickables() {
+  pickables = [];
+  scene.traverse(o => { if (o.isMesh && o.userData.comp) pickables.push(o); });
+}
+const holePos = (l, i) => l.h[0].pos.clone().lerp(l.h[LAST].pos, i / LAST);
+function allNodes() { const s = new Set(); links.forEach(l => l.h.forEach(n => n && s.add(n))); [...pivots, ...sliders, ...followers].forEach(x => s.add(x.node)); racks.forEach(r => r.ends.forEach(n => s.add(n))); return [...s]; }
+const linksAt = node => links.filter(l => l.h.includes(node));
+const holeConnected = (l, i) => { const n = l.h[i]; return !!n && (n.fixed || !!n.owner || !!n.pin || linksAt(n).length > 1); };
+const connectedHoles = l => [...Array(HOLES).keys()].filter(i => holeConnected(l, i));
+// Drop middle-hole nodes that no longer join anything.
+function tidy() { links.forEach(l => { for (let i = 1; i < LAST; i++) if (l.h[i] && !holeConnected(l, i)) l.h[i] = null; }); }
+// Free every hole of l. With keepFixed, fixed pivots stay marked and travel with the lever.
+function detachAll(l, held, keepFixed) {
+  l.h = l.h.map((n, i) => {
+    const f = keepFixed && !!n && n.fixed && !n.owner;
+    if (i === 0 || i === LAST) return newNode(n.pos, f);
+    return f ? newNode(holePos(l, i), true) : null;
+  });
+  l.h[0].held = l.h[LAST].held = !!held;
+  tidy();
+}
+// Keep a lever's own fixed-pivot nodes on its holes while it is being dragged.
+function syncFixed(l) { for (let i = 1; i < LAST; i++) { const n = l.h[i]; if (n && n.fixed && !n.owner && linksAt(n).length === 1) n.pos.copy(holePos(l, i)); } }
+function toggleFixed(l, i) {
+  let n = l.h[i];
+  if (n && n.owner) { flash('Hole ' + (i + 1) + ' is on ' + n.owner.label + '. Pause and drag the lever off it to free it.', 2600); return; }
+  if (n && n.pin) { flash('Hole ' + (i + 1) + ' is pinned to ' + n.pin.gear.label + '. A gear pin already moves, so it can\u2019t be a fixed pivot.', 2600); return; }
+  if (!n) { n = newNode(holePos(l, i)); l.h[i] = n; }
+  n.fixed = !n.fixed;
+  if (n.fixed) n.pos.copy(holePos(l, i));
+  tidy(); fillMenu();
+}
+function releasePins(g) {
+  let n = 0;
+  allNodes().forEach(nd => { if (nd.pin && nd.pin.gear === g) { nd.pin = null; n++; } });
+  tidy();
+  return n;
+}
+function removeComp(c) {
+  if (c.type === 'gear') {
+    releasePins(c); gears = gears.filter(g => g !== c);
+    gears.forEach(g => { if (g.stackOn === c) g.stackOn = null; });
+    cams.forEach(x => { if (x.gear === c) { x.gear = null; x.c.z = 0; buildExtra(x); } });
+    pulleys.forEach(x => { if (x.gear === c) { x.gear = null; x.c.z = PULLEY_Z; buildExtra(x); } });
+  } else if (c.type === 'link') { links = links.filter(l => l !== c); tidy(); }
+  else {
+    if (c.type === 'slider' && sliderOnRack(c)) freeSliderFrom(c.node);
+    else if (c.node) unlinkNode(c.node);
+    if (c.type === 'rack') c.ends.forEach(unlinkNode);
+    if (c.type === 'pivot') pivots = pivots.filter(x => x !== c);
+    if (c.type === 'slider') sliders = sliders.filter(x => x !== c);
+    if (c.type === 'rack') racks = racks.filter(x => x !== c);
+    if (c.type === 'follower') followers = followers.filter(x => x !== c);
+    if (c.type === 'belt') belts = belts.filter(x => x !== c);
+    if (c.type === 'pulley') {
+      releasePins(c); gears.forEach(g => { if (g.stackOn === c) g.stackOn = null; });
+      pulleys = pulleys.filter(x => x !== c);
+      belts.filter(b => b.a === c || b.b === c).forEach(removeComp);
+      if (c.gear) buildGear(c.gear);
+    }
+    if (c.type === 'cam') {
+      cams = cams.filter(x => x !== c);
+      followers.forEach(f => { if (f.cam === c) f.cam = null; });
+      if (c.gear) buildGear(c.gear);
+    }
+  }
+  scene.remove(c.group);
+  c.group.traverse(o => { if (o.geometry && !SHARED.has(o.geometry)) o.geometry.dispose(); });
+  if (selected === c) select(null);
+  refreshPickables();
+}
+
+/* ---------- gear geometry & meshing ---------- */
+const pinRad = g => g.type === 'pulley' ? g.r * 0.62 : rdot(g.N);
+const pinPos = (g, k, th = g.theta) => { const a = th + k * Math.PI / 3, r = pinRad(g); return new V2(g.c.x + r * Math.cos(a), g.c.y + r * Math.sin(a)); };
+
+// Where gear c must sit to mesh with gear o, choosing the side nearest point p (xy). null if the axes can't mesh.
+function snapPose(c, o, p) {
+  const A = c.axis, B = o.axis, rc = rp(c.N), ro = rp(o.N), s = rc + ro;
+  if (A !== B && ((A === 'z' && layerOf(c)) || (B === 'z' && layerOf(o)))) return null;
+  if (A === B) {
+    if (A === 'z') { const v = new V2(p.x - o.c.x, p.y - o.c.y); if (v.lengthSq() < 1e-9) v.set(1, 0); v.normalize(); return new V3(o.c.x + v.x * s, o.c.y + v.y * s, o.c.z); }
+    const dz = rc - ro, d = Math.sqrt(Math.max(0, s * s - dz * dz));
+    if (A === 'x') return new V3(o.c.x, o.c.y + (p.y >= o.c.y ? d : -d), rc);
+    return new V3(o.c.x + (p.x >= o.c.x ? d : -d), o.c.y, rc);
+  }
+  if (B === 'z' && A === 'x') return new V3(o.c.x + (p.x >= o.c.x ? ro : -ro), o.c.y, rc);
+  if (B === 'z' && A === 'y') return new V3(o.c.x, o.c.y + (p.y >= o.c.y ? ro : -ro), rc);
+  if (A === 'z' && B === 'x') return new V3(o.c.x + (p.x >= o.c.x ? rc : -rc), o.c.y, 0);
+  if (A === 'z' && B === 'y') return new V3(o.c.x, o.c.y + (p.y >= o.c.y ? rc : -rc), 0);
+  return null; // X with Y: not supported yet
+}
+function isMeshed(a, b) { const p = snapPose(b, a, new V2(b.c.x, b.c.y)); return !!p && p.distanceTo(b.c) < 0.03; }
+function contactPoint(a, b) {
+  if (a.axis === b.axis) return a.c.clone().lerp(b.c, rp(a.N) / (rp(a.N) + rp(b.N)));
+  const other = a.axis === 'z' ? b : a; return new V3(other.c.x, other.c.y, 0);
+}
+// Angular speed of b per unit angular speed of a (signed, each about its own axis).
+function speedRatio(a, b, Q) {
+  const va = new V3().crossVectors(AX[a.axis].v, Q.clone().sub(a.c));
+  const tb = new V3().crossVectors(AX[b.axis].v, Q.clone().sub(b.c));
+  const lb = tb.length(); if (lb < 1e-9) return 0;
+  return va.dot(tb.divideScalar(lb)) / lb;
+}
+const localAngle = (g, P) => { const d = P.clone().sub(g.c); return Math.atan2(d.dot(AX[g.axis].e2), d.dot(AX[g.axis].e1)); };
+function alignPhase(c, o) {
+  const Q = contactPoint(o, c), r = speedRatio(o, c, Q), pp = TAU / o.N;
+  const s = mod(localAngle(o, Q) - o.theta, pp) - pp / 2;
+  c.theta = localAngle(c, Q) - r * s;
+}
+function meshAdj() {
+  const adj = new Map(gears.map(g => [g, []]));
+  for (let i = 0; i < gears.length; i++) for (let j = i + 1; j < gears.length; j++) {
+    const a = gears[i], b = gears[j];
+    if (!isMeshed(a, b)) continue;
+    const Q = contactPoint(a, b);
+    adj.get(a).push({ g: b, r: speedRatio(a, b, Q) });
+    adj.get(b).push({ g: a, r: speedRatio(b, a, Q) });
+  }
+  return adj;
+}
+function resnap(c, partners) {
+  for (const p of partners) { const pose = snapPose(c, p, new V2(c.c.x, c.c.y)); if (pose) { c.c.copy(pose); alignPhase(c, p); return true; } }
+  return false;
+}
+// A lever pinned to gears at two holes stretches to fit when a gear is moved or resized.
+function refitPinnedLinks(g) {
+  links.forEach(l => {
+    const ps = [...Array(HOLES).keys()].filter(i => l.h[i] && l.h[i].pin);
+    if (ps.length < 2 || !ps.some(i => l.h[i].pin.gear === g)) return;
+    const [i, j] = ps, a = l.h[i].pin, b = l.h[j].pin;
+    l.L = Math.max(MIN_L, Math.min(MAX_L, pinPos(a.gear, a.k).distanceTo(pinPos(b.gear, b.k)) * LAST / (j - i)));
+  });
+}
+
+/* ---------- simulation ----------
+   Gears reachable from the driver through teeth are turned exactly by ratio.
+   Everything else (links, joints, gears turned by links) is settled each frame by
+   relaxing link-length constraints. There is no gravity: a part only moves when something pushes it.
+   If the links can't keep their lengths, the mechanism has locked and the step is undone. */
+let playing = false, dir = 1, rpm = 8;
+let hand = null; // while playing: the part the user is working by hand
+const SWING = 25 * Math.PI / 180;
+// A driver lever rocks about its one fixed pivot, or slides along its length if it has none.
+function captureDrive(l) { l.drive = { phase: 0, a: l.h[0].pos.clone(), b: l.h[LAST].pos.clone() }; }
+const fixedHoles = l => [...Array(HOLES).keys()].filter(i => l.h[i] && l.h[i].fixed);
+function drivePose(l, phase) {
+  const D = l.drive, f = fixedHoles(l);
+  if (f.length >= 2) return null;
+  if (f.length === 1) {
+    const P = D.a.clone().lerp(D.b, f[0] / LAST), ang = l.rotate ? phase : SWING * Math.sin(phase);
+    return { a: D.a.clone().rotateAround(P, ang), b: D.b.clone().rotateAround(P, ang) };
+  }
+  const u = D.b.clone().sub(D.a).setLength(l.L / LAST * Math.sin(phase));
+  return { a: D.a.clone().add(u), b: D.b.clone().add(u) };
+}
+let sim = { linked: new Set(), jam: null, warn: null };
+
+function rotorAdj() {
+  // gears mesh with gears (meshAdj), gears mesh with racks, and a cam on a gear turns with it
+  const adj = meshAdj();
+  racks.forEach(R => adj.set(R, []));
+  cams.forEach(c => adj.set(c, []));
+  for (const R of racks) for (const g of gears) if (rackMeshed(R, g)) { adj.get(g).push({ g: R, r: rp(g.N) }); adj.get(R).push({ g, r: 1 / rp(g.N) }); }
+  for (const c of cams) if (c.gear) { adj.get(c).push({ g: c.gear, r: 1 }); adj.get(c.gear).push({ g: c, r: 1 }); }
+  pulleys.forEach(x => adj.set(x, []));
+  for (const g of gears) if (g.stackOn) { adj.get(g).push({ g: g.stackOn, r: 1 }); adj.get(g.stackOn).push({ g, r: 1 }); }
+  for (const x of pulleys) if (x.gear) { adj.get(x).push({ g: x.gear, r: 1 }); adj.get(x.gear).push({ g: x, r: 1 }); }
+  // a flat belt with no slip: rim speeds match, so speed of driven = speed of driver x driver dia / driven dia
+  for (const b of belts) if (beltOK(b)) { const sgn = b.crossed ? -1 : 1; adj.get(b.a).push({ g: b.b, r: sgn * b.a.r / b.b.r }); adj.get(b.b).push({ g: b.a, r: sgn * b.b.r / b.a.r }); }
+  return adj;
+}
+function setDir(d) { dir = d; $('revLbl').textContent = dir > 0 ? 'Anticlockwise' : 'Clockwise'; }
+
+function step(dt) {
+  syncStacks();
+  const rotors = [...gears, ...cams, ...racks, ...pulleys];
+  rotors.forEach(g => g.ratio = null);
+  sim = { linked: new Set(), jam: null, warn: null };
+  const isRot = c => c.type === 'gear' || c.type === 'cam' || c.type === 'rack' || c.type === 'pulley';
+  sim.beltBad = belts.find(b => !beltOK(b)) || null;
+  const rDriver = rotors.find(g => g.driver), lDriver = links.find(l => l.driver), sDriver = sliders.find(x => x.driver);
+  const auto = playing && !hand;                       // drivers run unless a hand has taken over
+  const handRot = hand && isRot(hand.comp) ? hand.comp : null;
+  const handLever = hand && hand.comp.type === 'link' ? hand.comp : null;
+  const handSlider = hand && hand.comp.type === 'slider' ? hand.comp : null;
+  if (hand && (hand.comp.type === 'pivot' || hand.comp.type === 'follower')) sim.handStuck = hand.comp;
+  // While a hand is on a part, the drivers let go so the whole mechanism follows the hand.
+  const driver = handRot || (hand ? null : rDriver);
+  const adj = rotorAdj();
+  racks.forEach(Rk => Rk.mates = gears.filter(g => rackMeshed(Rk, g)));
+  const K = new Map(), w0 = rpm * TAU / 60 * dt;
+  let d0 = 0, moving = false, rackNewPhase = null;
+  if (driver) {
+    if (driver === handRot) {
+      d0 = driver.type === 'rack' ? Math.max(-0.15, Math.min(0.15, hand.s - driver.theta)) : Math.max(-0.35, Math.min(0.35, wrap(hand.angle - driver.theta)));
+    } else if (auto) {
+      if (driver.type === 'rack') {
+        // a driver rack slides back and forth
+        const amp = Math.min(RACK_AMP, rackLen(driver) / 2 - 0.3), t0 = driver.t0 || 0;
+        if (driver.phase === undefined || Math.abs(t0 + amp * Math.sin(driver.phase) - driver.theta) > 0.05) driver.phase = Math.asin(Math.max(-1, Math.min(1, (driver.theta - t0) / amp)));
+        rackNewPhase = driver.phase + dir * w0; d0 = t0 + amp * Math.sin(rackNewPhase) - driver.theta;
+      } else d0 = dir * w0;
+    }
+    K.set(driver, driver.theta + d0); driver.ratio = 1;
+    const q = [driver];
+    while (q.length) {
+      const g = q.shift(), dg = K.get(g) - g.theta;
+      for (const { g: n, r } of adj.get(g)) {
+        const rn = g.ratio * r;
+        if (K.has(n)) { if (Math.abs(n.ratio - rn) > 1e-6) sim.jam = sim.jam || { kind: 'gear', comp: n }; continue; }
+        n.ratio = rn; K.set(n, n.theta + dg * r); q.push(n);
+      }
+    }
+    // a rack can't run off its end, and a snail cam can't turn backwards into its step
+    if (!sim.jam && d0) {
+      for (const [R, t] of K) if (R.type === 'rack') { const lim = rackLimits(R); if ((t > lim.hi && t > R.theta) || (t < lim.lo && t < R.theta)) { sim.rackEnd = R; sim.jam = { kind: 'end', comp: R }; break; } }
+      if (!sim.rackEnd) for (const [c, t] of K) if (c.type === 'cam' && snailBlocked(c, c.theta, t)) { sim.jam = { kind: 'snail', comp: c }; break; }
+    }
+    if (sim.jam || sim.rackEnd) { d0 = 0; rackNewPhase = null; K.forEach((t, g) => K.set(g, g.theta)); }
+    if (d0) moving = true;
+  }
+  // gear clusters not driven by teeth: each turns as one body
+  const cl = new Map(), clusters = [];
+  for (const g of rotors) {
+    if (K.has(g) || cl.has(g)) continue;
+    const C = { gears: [g], delta: 0, ok: true, lo: -Infinity, hi: Infinity, racks: [] }; cl.set(g, { k: 1, C }); clusters.push(C);
+    const q = [g];
+    while (q.length) {
+      const a = q.shift(), ka = cl.get(a).k;
+      for (const { g: n, r } of adj.get(a)) {
+        const kn = ka * r;
+        if (cl.has(n)) { if (Math.abs(cl.get(n).k - kn) > 1e-6) C.ok = false; continue; }
+        cl.set(n, { k: kn, C }); C.gears.push(n); q.push(n);
+      }
+    }
+  }
+  // a rack pushed by levers can only slide as far as its rail allows
+  clusters.forEach(C => C.gears.forEach(g => {
+    if (g.type !== 'rack') return;
+    C.racks.push(g);
+    const k = cl.get(g).k, lim = rackLimits(g), a = (lim.lo - g.theta) / k, b = (lim.hi - g.theta) / k;
+    C.lo = Math.max(C.lo, Math.min(a, b)); C.hi = Math.min(C.hi, Math.max(a, b));
+  }));
+  const thetaOf = g => K.has(g) ? K.get(g) : g.theta + (cl.get(g).C.ok ? cl.get(g).k * cl.get(g).C.delta : 0);
+
+  const nodes = allNodes();
+  const par = new Map(nodes.map(n => [n, n]));
+  const find = n => { while (par.get(n) !== n) { par.set(n, par.get(par.get(n))); n = par.get(n); } return n; };
+  links.forEach(l => l.h.forEach(n => { if (n && find(n) !== find(l.h[0])) par.set(find(n), find(l.h[0])); }));
+
+  // nodes whose positions are set this frame: driver lever, driver or hand-held slider, followers riding cams
+  const presc = new Map(); let newPhase = null, sNewPhase = null;
+  if (lDriver && !hand) {
+    if (!lDriver.drive) captureDrive(lDriver);
+    const cur = drivePose(lDriver, lDriver.drive.phase);
+    if (cur && (cur.a.distanceTo(lDriver.h[0].pos) + cur.b.distanceTo(lDriver.h[LAST].pos) > 1e-3)) captureDrive(lDriver);
+    const ph = lDriver.drive.phase + (auto ? dir * w0 : 0);
+    const pose = drivePose(lDriver, ph);
+    if (pose) {
+      lDriver.h.forEach((n, i) => { if (n) presc.set(n, pose.a.clone().lerp(pose.b, i / LAST)); });
+      newPhase = ph; if (ph !== lDriver.drive.phase) moving = true;
+    } else if (playing) sim.jam = { kind: 'held', comp: lDriver };
+  }
+  if (sDriver && !hand) {
+    const cur = sliderS(sDriver), lim = sliderLim(sDriver), amp = lim - 0.02;
+    const at = ph => -lim + amp * (1 - Math.cos(ph));
+    if (sDriver.phase === undefined || Math.abs(at(sDriver.phase) - cur) > 0.05) sDriver.phase = Math.acos(Math.max(-1, Math.min(1, 1 - (cur + lim) / amp)));
+    const ph = sDriver.phase + (auto ? dir * w0 : 0);
+    presc.set(sDriver.node, sliderPoint(sDriver, at(ph)));
+    sNewPhase = ph; if (ph !== sDriver.phase) moving = true;
+  }
+  if (handSlider && hand.target) {
+    const u = dirV(handSlider.ang), cur = sliderS(handSlider), want = new V2(hand.target.x - handSlider.c.x, hand.target.y - handSlider.c.y).dot(u);
+    const sNew = clampS(handSlider, cur + Math.max(-0.12, Math.min(0.12, want - cur)));
+    presc.set(handSlider.node, sliderPoint(handSlider, sNew)); if (Math.abs(sNew - cur) > 1e-6) moving = true;
+  }
+  for (const f of followers) if (f.cam) presc.set(f.node, followerFrame(f, thetaOf(f.cam)).top);
+
+  const pinnedRoots = new Set(); nodes.forEach(n => { if (n.pin || n.fixed || n.owner || presc.has(n)) pinnedRoots.add(find(n)); });
+  const kind = new Map(), backup = new Map();
+  for (const n of nodes) {
+    backup.set(n, n.pos.clone());
+    if (n.held || n.fixed || presc.has(n)) kind.set(n, 'fixed');
+    else if (rackOf(n)) kind.set(n, (K.has(n.owner) || !cl.get(n.owner).C.ok) ? 'fixed' : 'body');
+    else if (n.owner && n.owner.type === 'slider') kind.set(n, 'slide');
+    else if (n.owner) kind.set(n, 'fixed');
+    else if (n.pin) kind.set(n, (K.has(n.pin.gear) || !cl.get(n.pin.gear).C.ok) ? 'fixed' : 'body');
+    else kind.set(n, pinnedRoots.has(find(n)) ? 'free' : 'fixed');
+  }
+  const place = n => { const Rk = rackOf(n); n.pos.copy(Rk ? rackEndPos(Rk, n.end, thetaOf(Rk)) : pinPos(n.pin.gear, n.pin.k, thetaOf(n.pin.gear))); };
+  presc.forEach((p, n) => n.pos.copy(p));
+  nodes.forEach(n => { if (!n.held && !presc.has(n) && (n.pin || rackOf(n))) place(n); });
+  const bodyBy = new Map();
+  nodes.forEach(n => { if (kind.get(n) === 'body') { const C = cl.get(rackOf(n) || n.pin.gear).C; if (!bodyBy.has(C)) bodyBy.set(C, []); bodyBy.get(C).push(n); } });
+  const w = n => kind.get(n) === 'fixed' ? 0 : 1;
+  const slides = nodes.filter(n => kind.get(n) === 'slide');
+  const projectSlide = n => { const v = sliderS(n.owner); if (Math.abs(v) > sliderLim(n.owner) + 1e-6) sim.endPart = n.owner; n.pos.copy(sliderPoint(n.owner, clampS(n.owner, v))); };
+
+  // Each frame the grabbed point steps a short way toward the pointer, so joints and fixed pivots can keep up.
+  let handPulled = false, goal = null;
+  if (handLever && hand.target) {
+    const g0 = handLever.h[0].pos.clone().lerp(handLever.h[LAST].pos, hand.t), dv = hand.target.clone().sub(g0);
+    if (dv.length() > 0.12) dv.setLength(0.12);
+    goal = g0.add(dv);
+  }
+  for (let it = 0; it < 70; it++) {
+    if (goal && it < 30) {
+      const l = handLever, a = l.h[0], b = l.h[LAST], wa = w(a), wb = w(b), t = hand.t, s = 1 - t, den = wa * s * s + wb * t * t;
+      if (den) {
+        const lx = (goal.x - (a.pos.x * s + b.pos.x * t)) / den * 0.5, ly = (goal.y - (a.pos.y * s + b.pos.y * t)) / den * 0.5;
+        a.pos.x += wa * s * lx; a.pos.y += wa * s * ly; b.pos.x += wb * t * lx; b.pos.y += wb * t * ly;
+        handPulled = true;
+      }
+    }
+    for (const l of links) {
+      const a = l.h[0], b = l.h[LAST], wa = w(a), wb = w(b);
+      if (wa || wb) {
+        const dx = b.pos.x - a.pos.x, dy = b.pos.y - a.pos.y, dist = Math.hypot(dx, dy) || 1e-9;
+        const f = (dist - l.L) / dist / (wa + wb);
+        a.pos.x += dx * f * wa; a.pos.y += dy * f * wa;
+        b.pos.x -= dx * f * wb; b.pos.y -= dy * f * wb;
+      }
+      // middle holes: the joined node must sit on the bar at i/4 of its length
+      for (let i = 1; i < LAST; i++) {
+        const n = l.h[i]; if (!n) continue;
+        const t = i / LAST, s = 1 - t, wn = w(n), den = wa * s * s + wb * t * t + wn;
+        if (!den) continue;
+        const lx = (a.pos.x * s + b.pos.x * t - n.pos.x) / den, ly = (a.pos.y * s + b.pos.y * t - n.pos.y) / den;
+        a.pos.x -= wa * s * lx; a.pos.y -= wa * s * ly;
+        b.pos.x -= wb * t * lx; b.pos.y -= wb * t * ly;
+        n.pos.x += wn * lx; n.pos.y += wn * ly;
+      }
+    }
+    slides.forEach(projectSlide);          // a slider block stays on its track
+    bodyBy.forEach((ns, C) => {
+      let num = 0, den = 0;
+      for (const n of ns) {
+        const Rk = rackOf(n);
+        if (Rk) { const k = cl.get(Rk).k; num += k * n.pos.clone().sub(rackEndPos(Rk, n.end, thetaOf(Rk))).dot(dirV(Rk.ang)); den += k * k; continue; }
+        const g = n.pin.gear, k = cl.get(g).k;
+        const want = Math.atan2(n.pos.y - g.c.y, n.pos.x - g.c.x) - n.pin.k * Math.PI / 3;
+        num += k * wrap(want - thetaOf(g)); den += k * k;
+      }
+      if (den > 0) { const want = C.delta + num / den; C.delta = Math.max(C.lo, Math.min(C.hi, want)); if (want !== C.delta && C.racks.length) sim.endPart = C.racks[0]; }
+      ns.forEach(place);
+    });
+  }
+  let worst = null, wv = 0;
+  for (const l of links) {
+    let e = Math.abs(l.h[0].pos.distanceTo(l.h[LAST].pos) - l.L);
+    for (let i = 1; i < LAST; i++) if (l.h[i]) e = Math.max(e, l.h[i].pos.distanceTo(holePos(l, i)));
+    if (e > wv) { wv = e; worst = l; }
+  }
+  if (handPulled) moving = true;
+  if (handLever && !handPulled) sim.handStuck = handLever;
+  const bad = wv > 0.05;
+  if (bad && moving) {
+    nodes.forEach(n => n.pos.copy(backup.get(n)));
+    sim.jam = sim.endPart ? { kind: 'end', comp: sim.endPart } : { kind: 'link', comp: worst };
+  } else {
+    K.forEach((t, g) => g.theta = t);
+    clusters.forEach(C => { if (C.ok && C.delta) C.gears.forEach(g => g.theta += cl.get(g).k * C.delta); });
+    if (newPhase !== null) lDriver.drive.phase = newPhase;
+    if (sNewPhase !== null) sDriver.phase = sNewPhase;
+    if (rackNewPhase !== null) driver.phase = rackNewPhase;
+    if (bad) sim.warn = { comp: worst };
+  }
+
+  // which parts are connected to the driver (for the status chip and menus)
+  if (driver || lDriver || sDriver || hand) {
+    K.forEach((t, g) => sim.linked.add(g));
+    const drivenRoots = new Set(), seenC = new Set();
+    if (lDriver) drivenRoots.add(find(lDriver.h[0]));
+    if (sDriver) drivenRoots.add(find(sDriver.node));
+    if (handLever) drivenRoots.add(find(handLever.h[0]));
+    if (handSlider) drivenRoots.add(find(handSlider.node));
+    followers.forEach(f => { if (f.cam && sim.linked.has(f.cam)) { sim.linked.add(f); drivenRoots.add(find(f.node)); } });
+    racks.forEach(Rk => { if (sim.linked.has(Rk)) Rk.ends.forEach(n => drivenRoots.add(find(n))); });
+    for (let pass = 0; pass < 8; pass++) {
+      let grew = false;
+      nodes.forEach(n => { if (n.pin && sim.linked.has(n.pin.gear) && !drivenRoots.has(find(n))) { drivenRoots.add(find(n)); grew = true; } });
+      nodes.forEach(n => {
+        if (n.pin && drivenRoots.has(find(n)) && !K.has(n.pin.gear)) {
+          const C = cl.get(n.pin.gear).C;
+          if (!seenC.has(C)) { seenC.add(C); grew = true; C.gears.forEach(g => { sim.linked.add(g); g.ratio = 'osc'; }); }
+        }
+        const Rk = rackOf(n);
+        if (Rk && drivenRoots.has(find(n)) && !K.has(Rk)) {
+          const C = cl.get(Rk).C;
+          if (!seenC.has(C)) { seenC.add(C); grew = true; C.gears.forEach(g => { sim.linked.add(g); g.ratio = 'osc'; }); C.gears.forEach(g => { if (g.type === 'rack') g.ends.forEach(e => drivenRoots.add(find(e))); }); }
+        }
+      });
+      if (!grew) break;
+    }
+    links.forEach(l => { if (drivenRoots.has(find(l.h[0]))) sim.linked.add(l); });
+    sliders.forEach(x => { if (drivenRoots.has(find(x.node))) sim.linked.add(x); });
+    belts.forEach(b => { if (beltOK(b) && sim.linked.has(b.a) && sim.linked.has(b.b)) sim.linked.add(b); });
+  }
+}
+
+function updateTransforms() {
+  syncStacks();
+  for (const g of gears) { g.group.position.copy(g.c); g.group.quaternion.copy(AX[g.axis].q); g.rotor.rotation.z = g.theta; }
+  for (const p of pivots) { p.c.set(p.node.pos.x, p.node.pos.y, 0); p.group.position.copy(p.c); }
+  for (const sl of sliders) {
+    const v = sliderS(sl); sl.group.position.set(sl.c.x, sl.c.y, 0); sl.group.rotation.z = sl.ang; sl.block.position.x = v;
+    if (!sl.thumb) setTrack(sl, -(sl.len || SL_LEN) / 2, (sl.len || SL_LEN) / 2);
+  }
+  for (const R of racks) {
+    R.group.position.set(R.c.x, R.c.y, 0); R.group.rotation.z = R.ang; R.body.position.x = R.theta;
+    const L = rackLen(R), t0 = R.t0 || 0; setTrack(R, t0 - L - 0.15, t0 + L + 0.15);
+  }
+  for (const x of pulleys) { if (x.gear) x.c.set(x.gear.c.x, x.gear.c.y, x.gear.c.z + PULLEY_Z); x.group.position.copy(x.c); x.rotor.rotation.z = x.theta; const on = pinsActive(x); x.pinDots.forEach(dt => dt.material = on ? pinMat : pinOffMat); }
+  belts.forEach(drawBelt);
+  for (const c of cams) { if (c.gear) c.c.set(c.gear.c.x, c.gear.c.y, c.gear.c.z + CAM_ON_GEAR_Z); c.group.position.copy(c.c); c.rotor.rotation.z = c.theta; }
+  for (const f of followers) {
+    const fr = followerFrame(f, f.cam ? f.cam.theta : 0);
+    if (f.cam) f.c.set(fr.base.x, fr.base.y, f.cam.c.z);
+    if (!f.node.held) f.node.pos.copy(fr.top);
+    f.body.position.set(fr.base.x, fr.base.y, f.c.z); f.body.rotation.z = f.psi - Math.PI / 2;
+    const gp = f.cam ? new V2(f.cam.c.x, f.cam.c.y).add(fr.u.clone().multiplyScalar(camMaxR(f.cam.profile) + 0.75)) : fr.base.clone().add(fr.u.clone().multiplyScalar(0.75));
+    f.guide.position.set(gp.x, gp.y, f.c.z); f.guide.rotation.z = f.psi - Math.PI / 2;
+  }
+  for (const l of links) {
+    if (l.zBase === undefined) l.zBase = l.z;
+    l.z = l.zBase;
+    l.h.forEach(n => { if (n && n.pin && n.pin.gear.type === 'pulley') l.z = Math.max(l.z, n.pin.gear.c.z + PULLEY_W / 2 + 0.14); });
+    const a = l.h[0].pos, b = l.h[LAST].pos;
+    const len = a.distanceTo(b), ang = Math.atan2(b.y - a.y, b.x - a.x);
+    l.bar.position.set((a.x + b.x) / 2, (a.y + b.y) / 2, l.z);
+    l.bar.rotation.z = ang; l.bar.scale.x = Math.max(0.01, len);
+    l.caps[0].position.set(a.x, a.y, l.z); l.caps[1].position.set(b.x, b.y, l.z);
+    for (let i = 0; i < HOLES; i++) {
+      const t = i / LAST, x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t;
+      l.dots[i].position.set(x, y, l.z + 0.055);
+      const fx = !!(l.h[i] && l.h[i].fixed && !l.h[i].owner), post = l.posts[i];
+      l.dots[i].material = (l.h[i] && l.h[i].fixed) ? fixedMat : pinMat;
+      post.visible = fx;
+      if (fx) {
+        const h = l.z - BOARD_Z;
+        post.userData.rod.scale.z = h; post.userData.rod.position.set(x, y, BOARD_Z + h / 2);
+        post.userData.plate.position.set(x, y, BOARD_Z + 0.025);
+      }
+      l.hits[i].position.set(x, y, l.z + 0.06);
+    }
+  }
+}
+
+/* ---------- basic parts: fixed pivot, slider, rack, cam, follower ---------- */
+const RACK_P = Math.PI * MOD, RACK_T = 13, RACK_L = RACK_T * RACK_P, RACK_AMP = 1.0;
+const RACK_LUG = 0.2, RACK_BAR_Y = -1.25 * MOD - 0.05 - 0.16;
+// joining hole at each end of a rack (e = 0 or 1), at slide position t
+const rackLen = R => (R.T || RACK_T) * RACK_P;
+const rackEndPos = (R, e, t = R.theta) => {
+  const u = dirV(R.ang), n = new V2(-u.y, u.x);
+  return new V2(R.c.x, R.c.y).add(u.multiplyScalar(t + (e ? 1 : -1) * (rackLen(R) / 2 + RACK_LUG))).add(n.multiplyScalar(RACK_BAR_Y));
+};
+const rackOf = n => n && n.owner && n.owner.type === 'rack' ? n.owner : null;
+const SL_LEN = 4, SL_AMP = 1.2, FOL_ROD = 1.6, ROLLER = 0.14, CAM_ON_GEAR_Z = GEAR_T + 0.03;
+const PROFILES = ['pear', 'snail', 'eccentric', 'ellipse'], FOLTYPES = ['roller', 'flat', 'knife'];
+const dirV = a => new V2(Math.cos(a), Math.sin(a));
+const camMat = new THREE.MeshStandardMaterial({ roughness: 0.45, metalness: 0.1 });
+const beltMat = new THREE.MeshStandardMaterial({ roughness: 0.6, metalness: 0, side: THREE.DoubleSide });
+const markMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.75 });
+const PULLEY_Z = GEAR_T + 0.06, PULLEY_W = 0.22, BELT_W = 0.18, PULLEY_SIZES = [0.6, 0.9, 1.2];
+const diaMM = r => Math.round(r * 200);   // 1 board unit = 100 mm, so a radius of 0.6 is a 120 mm pulley
+const gcd = (a, b) => b ? gcd(b, a % b) : a;
+const frac = (a, b) => { const g = gcd(a, b); return (a / g) + '/' + (b / g); };
+// a belt needs both pulleys in the same plane, far enough apart that they don't touch
+function beltOK(b) {
+  if (!pulleys.includes(b.a) || !pulleys.includes(b.b)) return false;
+  return Math.abs(b.a.c.z - b.b.c.z) < 0.01 && new V2(b.a.c.x, b.a.c.y).distanceTo(new V2(b.b.c.x, b.b.c.y)) > b.a.r + b.b.r + 0.1;
+}
+function arcPts(c, r, a0, a1, mid, out) {
+  let span = mod(a1 - a0, TAU); const ccw = mod(mid - a0, TAU) < span; if (!ccw) span = TAU - span;
+  const n = Math.max(4, Math.ceil(span / 0.08));
+  for (let i = 0; i <= n; i++) { const a = a0 + (ccw ? 1 : -1) * span * i / n; out.push(new V2(c.x + r * Math.cos(a), c.y + r * Math.sin(a))); }
+}
+// closed path of the belt: around pulley A, along a tangent, around pulley B, back along the other tangent
+function beltPath(b) {
+  const ra = b.a.r + 0.02, rb = b.b.r + 0.02, ca = new V2(b.a.c.x, b.a.c.y), cb = new V2(b.b.c.x, b.b.c.y);
+  const d = ca.distanceTo(cb), phi = Math.atan2(cb.y - ca.y, cb.x - ca.x), out = [];
+  if (b.crossed) {
+    const be = Math.acos(Math.min(1, (ra + rb) / d));
+    arcPts(ca, ra, phi + be, phi - be, phi + Math.PI, out);
+    arcPts(cb, rb, phi - be + Math.PI, phi + be + Math.PI, phi, out);
+  } else {
+    const be = Math.acos(Math.max(-1, Math.min(1, (ra - rb) / d)));
+    arcPts(ca, ra, phi + be, phi - be, phi + Math.PI, out);
+    arcPts(cb, rb, phi - be, phi + be, phi, out);
+  }
+  return out;
+}
+const BELT_MARKS = 14;
+function drawBelt(b) {
+  const ok = beltOK(b);
+  b.group.visible = ok;
+  if (!ok) return;
+  const key = [b.a.c.x, b.a.c.y, b.a.c.z, b.a.r, b.b.c.x, b.b.c.y, b.b.r, b.crossed].map(v => typeof v === 'number' ? v.toFixed(4) : v).join();
+  if (key !== b.key) {
+    b.key = key;
+    const pts = beltPath(b), z = b.a.c.z, pos = [], idx = [];
+    pts.forEach(q => pos.push(q.x, q.y, z - BELT_W / 2, q.x, q.y, z + BELT_W / 2));
+    for (let i = 0; i < pts.length; i++) { const j = (i + 1) % pts.length, a = 2 * i, c = 2 * j; idx.push(a, c, a + 1, a + 1, c, c + 1); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+    if (b.ribbon.geometry) b.ribbon.geometry.dispose();
+    b.ribbon.geometry = g;
+    b.cum = [0]; for (let i = 1; i <= pts.length; i++) b.cum.push(b.cum[i - 1] + pts[i - 1].distanceTo(pts[i % pts.length]));
+    b.pts = pts;
+  }
+  // marks travel with the belt, at the rim speed of pulley A
+  const L = b.cum[b.cum.length - 1], travel = b.a.theta * (b.a.r + 0.02);
+  b.marks.forEach((m, k) => {
+    const sAt = mod(k * L / BELT_MARKS + travel, L);
+    let i = 0; while (i < b.pts.length - 1 && b.cum[i + 1] < sAt) i++;
+    const p0 = b.pts[i], p1 = b.pts[(i + 1) % b.pts.length], t = (sAt - b.cum[i]) / Math.max(1e-9, b.cum[i + 1] - b.cum[i]);
+    m.position.set(p0.x + (p1.x - p0.x) * t, p0.y + (p1.y - p0.y) * t, b.a.c.z);
+    m.rotation.z = Math.atan2(p1.y - p0.y, p1.x - p0.x);
+  });
+}
+function createBelt(a, b2) {
+  const n = counters.belt++;
+  const b = { type: 'belt', id: 'belt' + n, label: 'Belt ' + n, a, b: b2, crossed: false, theta: 0, driver: false, group: new THREE.Group(), mat: beltMat };
+  buildExtra(b); scene.add(b.group); belts.push(b); refreshPickables(); return b;
+}
+let beltFrom = null;
+function startBelt(x) {
+  beltFrom = x; closeMenu();
+  hint('Tap the pulley to run the belt to. Tap the empty board to cancel.');
+}
+function finishBelt(t) {
+  const a = beltFrom; beltFrom = null; hint('');
+  if (!t || t.type !== 'pulley' || t === a) { flash('Belt cancelled. Tap a pulley and choose Add belt to try again.'); return; }
+  if (belts.some(b => (b.a === a && b.b === t) || (b.a === t && b.b === a))) { flash(a.label + ' and ' + t.label + ' already share a belt.'); return; }
+  const b = createBelt(a, t);
+  if (!beltOK(b)) flash(Math.abs(a.c.z - t.c.z) > 0.01 ? 'The pulleys are at different heights, so the belt can’t run. Put both on the board, or both on gears at the same level.' : 'The pulleys are too close for a belt. Move them apart.', 3200);
+  select(b, true);
+}
+
+// slider block position along its track
+const sliderS = sl => new V2(sl.node.pos.x - sl.c.x, sl.node.pos.y - sl.c.y).dot(dirV(sl.ang));
+// Slider tracks and racks have a set length the student can change. A part that reaches the end of its
+// travel stops the mechanism, and the status says which part to lengthen.
+const sliderLim = sl => (sl.len || SL_LEN) / 2 - 0.35;
+const clampS = (sl, v) => Math.max(-sliderLim(sl), Math.min(sliderLim(sl), v));
+const rackSpan = R => ({ lo: -rackLen(R) / 2, hi: rackLen(R) / 2 });
+// how far a rack may slide: half its length either way along its rail, and never so far that a meshed gear leaves the teeth
+function rackLimits(R) {
+  const L = rackLen(R), t0 = R.t0 || 0, sp = rackSpan(R), { u } = rackFrame(R);
+  let lo = t0 - L / 2, hi = t0 + L / 2;
+  for (const g of gears) if (rackMeshed(R, g)) {
+    const a = new V2(g.c.x - R.c.x, g.c.y - R.c.y).dot(u);
+    lo = Math.max(lo, a - sp.hi + RACK_P); hi = Math.min(hi, a - sp.lo - RACK_P);
+  }
+  return { lo: Math.min(lo, R.theta), hi: Math.max(hi, R.theta) };
+}
+function setTrack(c, lo, hi) {
+  c.lo = lo; c.hi = hi;
+  c.rails.forEach(r => { r.scale.x = hi - lo; r.position.x = (lo + hi) / 2; });
+  c.posts[0].position.x = lo; c.posts[1].position.x = hi;
+}
+const endJoined = n => linksAt(n).length > 0 || sliders.some(sl => sl.node === n);
+function setSliderLen(sl, v) {
+  // the track keeps its left end where it is and grows or shrinks at the right; only changed from the menu
+  const oldLim = sliderLim(sl), fromLeft = sliderS(sl) + oldLim;
+  let len = Math.max(2, Math.min(12, v));
+  if (!sliderOnRack(sl)) len = Math.max(len, fromLeft + 0.7);
+  len = Math.round(len * 2) / 2;
+  const shift = (len - (sl.len || SL_LEN)) / 2, u = dirV(sl.ang);
+  sl.c.x += u.x * shift; sl.c.y += u.y * shift;
+  sl.len = len; delete sl.phase;
+}
+function setRackLen(Rk, T) {
+  T = Math.max(7, Math.min(41, T)); if (T === (Rk.T || RACK_T)) return;
+  // teeth count stays odd so the teeth keep lining up with meshed gears
+  const dL = (T - (Rk.T || RACK_T)) * RACK_P, { u } = rackFrame(Rk);
+  const j = Rk.ends.map(endJoined);
+  if (j[0] !== j[1]) { const sg = j[1] ? 1 : -1; Rk.c.x -= u.x * sg * dL / 2; Rk.c.y -= u.y * sg * dL / 2; }
+  Rk.T = T;
+  Rk.ends.forEach(n => { const old = n.pos.clone(); n.pos.copy(rackEndPos(Rk, n.end)); const dv = n.pos.clone().sub(old); if (dv.length() > 1e-6) followMoved([n], dv); });
+  buildExtra(Rk); if (Rk.driver) markDriver(Rk, true); refreshPickables();
+}
+const sliderPoint = (sl, v) => new V2(sl.c.x, sl.c.y).add(dirV(sl.ang).multiplyScalar(v));
+
+// rack: u runs along the rack, n points out of its teeth; theta is how far the rack has slid
+function rackFrame(R) { const u = dirV(R.ang); return { u, n: new V2(-u.y, u.x) }; }
+function rackMeshed(R, g, t = R.theta) {
+  if (g.axis !== 'z' || layerOf(g)) return false;
+  const { u, n } = rackFrame(R), d = new V2(g.c.x - R.c.x, g.c.y - R.c.y);
+  const sp = rackSpan(R), a = d.dot(u) - t;
+  return Math.abs(d.dot(n) - rp(g.N)) < 0.03 && a >= sp.lo + RACK_P * 0.5 && a <= sp.hi - RACK_P * 0.5;
+}
+function rackInRange(R, t0, t1) {
+  // false when a meshed gear would leave the teeth (only once the rack has grown as long as it can)
+  const { u } = rackFrame(R), sp = rackSpan(R), lo = sp.lo + RACK_P * 1.2, hi = sp.hi - RACK_P * 1.2;
+  for (const g of gears) {
+    if (!rackMeshed(R, g, t0)) continue;
+    const along = new V2(g.c.x - R.c.x, g.c.y - R.c.y).dot(u), a0 = along - t0, a1 = along - t1;
+    if ((a1 > hi && a1 > a0) || (a1 < lo && a1 < a0)) return false;
+  }
+  return true;
+}
+function gearOnRack(g, R, target) {
+  const { u, n } = rackFrame(R), cR = new V2(R.c.x, R.c.y), along = target.clone().sub(cR).dot(u);
+  { const sp = rackSpan(R), a = along - R.theta; if (a < sp.lo + RACK_P * 1.5 || a > sp.hi - RACK_P * 1.5) return null; }
+  const p = cR.add(u.clone().multiplyScalar(along)).add(n.clone().multiplyScalar(rp(g.N)));
+  return new V3(p.x, p.y, 0);
+}
+// how far a gear tooth is from sitting in a rack gap, measured along the rack
+function rackMismatch(R, g) {
+  const { u, n } = rackFrame(R), r = rp(g.N);
+  const phi = Math.atan2(-n.y, -n.x);
+  const a = new V2(g.c.x, g.c.y).sub(n.clone().multiplyScalar(r)).sub(new V2(R.c.x, R.c.y)).dot(u) - R.theta;
+  return mod(a - RACK_P / 2 - (phi - g.theta) * r + RACK_P / 2, RACK_P) - RACK_P / 2;
+}
+function alignGearToRack(g, R) { g.theta -= rackMismatch(R, g) / rp(g.N); }
+function alignRackToGear(R, g) { const m = rackMismatch(R, g), { u } = rackFrame(R); R.c.x += u.x * m; R.c.y += u.y * m; }
+
+// cam profiles, as radius from the shaft at each angle (cam's own frame)
+function camR(profile, phi) {
+  phi = mod(phi, TAU);
+  if (profile === 'pear') { const c = Math.max(0, Math.cos(phi)); return 0.7 + 0.6 * c * c; }
+  if (profile === 'snail') return 0.6 + 0.5 * phi / TAU;
+  if (profile === 'eccentric') { const e = 0.3, R = 0.8; return e * Math.cos(phi) + Math.sqrt(R * R - e * e * Math.sin(phi) ** 2); }
+  const a = 0.95, b = 0.62; return a * b / Math.hypot(b * Math.cos(phi), a * Math.sin(phi));
+}
+const camPtsCache = {};
+function camPts(profile) {
+  if (camPtsCache[profile]) return camPtsCache[profile];
+  const out = [];
+  for (let i = 0; i < 180; i++) { const phi = i / 180 * TAU; out.push({ phi, r: camR(profile, phi) }); }
+  if (profile === 'snail') out.push({ phi: TAU - 1e-4, r: camR('snail', TAU - 1e-4) });
+  return camPtsCache[profile] = out;
+}
+const camMaxR = p => Math.max(...camPts(p).map(q => q.r));
+// distance from the cam shaft to the follower's tip, for a follower pointing at angle psi
+function followerBase(f, camTheta) {
+  const prof = f.cam.profile;
+  if (f.kind === 'knife') return camR(prof, f.psi - camTheta);
+  let best = -Infinity;
+  for (const q of camPts(prof)) {
+    const a = q.phi + camTheta - f.psi, proj = q.r * Math.cos(a), perp = q.r * Math.sin(a);
+    if (f.kind === 'flat') { if (Math.abs(perp) < 0.35 && proj > best) best = proj; }
+    else if (Math.abs(perp) < ROLLER) best = Math.max(best, proj + Math.sqrt(ROLLER * ROLLER - perp * perp) - ROLLER);
+  }
+  return best === -Infinity ? camR(prof, f.psi - camTheta) : best;
+}
+function followerFrame(f, th) {
+  const u = dirV(f.psi);
+  const base = f.cam ? new V2(f.cam.c.x, f.cam.c.y).add(u.clone().multiplyScalar(followerBase(f, th))) : new V2(f.c.x, f.c.y);
+  return { u, base, top: base.clone().add(u.clone().multiplyScalar(FOL_ROD)) };
+}
+// a snail cam turning backwards catches the follower on its step
+function snailBlocked(c, t0, t1) {
+  if (c.profile !== 'snail' || t1 <= t0) return false;
+  return followers.some(f => f.cam === c && mod(f.psi - t1, TAU) > mod(f.psi - t0, TAU));
+}
+
+const camGeoCache = {};
+function camShapeGeo(profile, grow) {
+  const key = profile + grow; if (camGeoCache[key]) return camGeoCache[key];
+  const pts = camPts(profile), sh = new THREE.Shape();
+  pts.forEach((q, i) => { const r = q.r + grow, x = r * Math.cos(q.phi), y = r * Math.sin(q.phi); i ? sh.lineTo(x, y) : sh.moveTo(x, y); });
+  sh.closePath();
+  if (grow > 0) { const h = new THREE.Path(); [...pts].reverse().forEach((q, i) => { const x = q.r * Math.cos(q.phi), y = q.r * Math.sin(q.phi); i ? h.lineTo(x, y) : h.moveTo(x, y); }); h.closePath(); sh.holes.push(h); }
+  const g = new THREE.ExtrudeGeometry(sh, { depth: GEAR_T, bevelEnabled: false }); g.translate(0, 0, -GEAR_T / 2);
+  SHARED.add(g); return camGeoCache[key] = g;
+}
+
+function createExtra(type, pt, o = {}) {
+  const n = counters[type]++;
+  const c = { type, id: type + n, label: NAMES[type] + ' ' + n, c: new V3(pt.x, pt.y, 0), theta: 0, driver: false, group: new THREE.Group(), mat: metal() };
+  metalMats.add(c.mat); c.mat.color = col('--metal');
+  if (type === 'pivot') c.node = newNode(pt, true);
+  if (type === 'slider') { c.ang = o.ang || 0; c.node = newNode(pt); c.c.x = pt.x + Math.cos(c.ang) * sliderLim(c); c.c.y = pt.y + Math.sin(c.ang) * sliderLim(c); }
+  if (type === 'rack') { c.ang = o.ang || 0; c.ends = [0, 1].map(e => Object.assign(newNode(rackEndPos(c, e)), { owner: c, end: e })); }
+  if (type === 'cam') { c.profile = o.profile || 'pear'; c.axis = 'z'; c.gear = null; }
+  if (type === 'pulley') { c.r = o.r || 0.9; c.axis = 'z'; c.gear = null; c.c.z = PULLEY_Z; }
+  if (type === 'follower') { c.kind = o.kind || 'roller'; c.psi = o.psi === undefined ? Math.PI / 2 : o.psi; c.cam = null; c.node = newNode(pt.clone().add(dirV(c.psi).multiplyScalar(FOL_ROD))); }
+  if (c.node) c.node.owner = c;
+  buildExtra(c); scene.add(c.group);
+  ({ pivot: pivots, slider: sliders, rack: racks, cam: cams, follower: followers, pulley: pulleys })[type].push(c);
+  refreshPickables(); return c;
+}
+function buildExtra(c) {
+  const grp = c.group;
+  while (grp.children.length) { const x = grp.children[grp.children.length - 1]; grp.remove(x); x.traverse(o => { if (o.geometry && !SHARED.has(o.geometry)) o.geometry.dispose(); }); }
+  const M = (geo, mat) => tag(new THREE.Mesh(geo, mat), c, 'body');
+  if (c.type === 'pivot') {
+    const h = LINK_Z - BOARD_Z;
+    const plate = M(new THREE.BoxGeometry(0.46, 0.46, 0.06), fixedMat); plate.position.z = BOARD_Z + 0.03;
+    const post = M(cylZ(0.1, h, 20), fixedMat); post.position.z = BOARD_Z + h / 2;
+    const top = M(cylZ(0.1, 0.03, 20), pinMat); top.position.z = LINK_Z + 0.02;
+    const hit = M(cylZ(0.3, h, 12), hitMat); hit.position.z = BOARD_Z + h / 2;
+    grp.add(plate, post, top, hit);
+  } else if (c.type === 'slider') {
+    const zr = LINK_Z - 0.2, h = zr - BOARD_Z;
+    c.rails = []; c.posts = [];
+    for (const y of [-0.24, 0.24]) { const r = M(new THREE.BoxGeometry(1, 0.07, 0.1), c.mat); r.position.set(0, y, zr); r.scale.x = SL_LEN; grp.add(r); c.rails.push(r); }
+    for (const x of [-SL_LEN / 2, SL_LEN / 2]) { const p = M(new THREE.BoxGeometry(0.12, 0.6, h), fixedMat); p.position.set(x, 0, BOARD_Z + h / 2); grp.add(p); c.posts.push(p); }
+    const block = new THREE.Group(); c.block = block;
+    const b = M(new THREE.BoxGeometry(0.6, 0.4, 0.2), c.mat); b.position.z = LINK_Z - 0.12; c.driverMesh = b;
+    const dot = M(cylZ(0.075, 0.03, 20), pinMat); dot.position.z = LINK_Z - 0.005;
+    block.add(b, dot); grp.add(block);
+  } else if (c.type === 'rack') {
+    const p = RACK_P, yt = MOD, yb = -1.25 * MOD, yb2 = yb - 0.05, ht = p / 4 - MOD * 0.36, hb = p / 4 + 1.25 * MOD * 0.36;
+    const sp = rackSpan(c), T = c.T || RACK_T, Lr = rackLen(c);
+    const sh = new THREE.Shape(); sh.moveTo(sp.lo, yb2); sh.lineTo(sp.lo, yb);
+    for (let k = 0; k < T; k++) { const x = (k - (T - 1) / 2) * p; sh.lineTo(x - hb, yb); sh.lineTo(x - ht, yt); sh.lineTo(x + ht, yt); sh.lineTo(x + hb, yb); }
+    sh.lineTo(sp.hi, yb); sh.lineTo(sp.hi, yb2); sh.closePath();
+    const tg = new THREE.ExtrudeGeometry(sh, { depth: GEAR_T, bevelEnabled: false }); tg.translate(0, 0, -GEAR_T / 2);
+    const body = new THREE.Group(); c.body = body;
+    const bar = M(new THREE.BoxGeometry(sp.hi - sp.lo, 0.32, GEAR_T), c.mat); bar.position.set((sp.lo + sp.hi) / 2, yb2 - 0.16, 0); c.driverMesh = bar;
+    body.add(M(tg, teethMat), bar);
+    for (const e of [-1, 1]) {
+      const lug = M(new THREE.BoxGeometry(RACK_LUG * 2 + 0.1, 0.24, GEAR_T * 0.6), c.mat); lug.position.set(e * (Lr / 2 + RACK_LUG / 2), RACK_BAR_Y, 0);
+      const eye = M(cylZ(0.13, GEAR_T * 0.6, 20), c.mat); eye.position.set(e * (Lr / 2 + RACK_LUG), RACK_BAR_Y, 0);
+      const dot = tag(new THREE.Mesh(cylZ(0.075, 0.03, 20), pinMat), c, 'body'); dot.position.set(e * (Lr / 2 + RACK_LUG), RACK_BAR_Y, GEAR_T * 0.3 + 0.01);
+      body.add(lug, eye, dot);
+    }
+    const gy = yb2 - 0.32 - 0.07, h = -0.05 - BOARD_Z;
+    const rail = M(new THREE.BoxGeometry(1, 0.1, 0.12), fixedMat); rail.position.set(0, gy, -0.05); rail.scale.x = Lr * 2;
+    grp.add(body, rail); c.rails = [rail]; c.posts = [];
+    for (const x of [-Lr, Lr]) { const post = M(new THREE.BoxGeometry(0.14, 0.14, h), fixedMat); post.position.set(x, gy, BOARD_Z + h / 2); grp.add(post); c.posts.push(post); }
+  } else if (c.type === 'belt') {
+    c.ribbon = tag(new THREE.Mesh(new THREE.BufferGeometry(), beltMat), c, 'body'); c.key = null;
+    c.marks = [];
+    for (let k = 0; k < BELT_MARKS; k++) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.03, BELT_W * 0.8), markMat); c.marks.push(m); grp.add(m); }
+    grp.add(c.ribbon);
+  } else if (c.type === 'pulley') {
+    const rotor = new THREE.Group(), r = c.r; c.rotor = rotor;
+    const rim = M(cylZ(r, PULLEY_W, 48), beltMat);
+    const web = M(cylZ(r - 0.13, PULLEY_W + 0.02, 48), c.mat);
+    rotor.add(rim, web);
+    for (const z of [-PULLEY_W / 2 - 0.015, PULLEY_W / 2 + 0.015]) { const f = M(cylZ(r + 0.08, 0.03, 48), c.mat); f.position.z = z; rotor.add(f); }
+    for (let k = 0; k < 3; k++) { const sp = M(new THREE.BoxGeometry(r * 1.7, 0.1, 0.04), shaftMat); sp.rotation.z = k * Math.PI / 3; sp.position.z = PULLEY_W / 2 + 0.035; rotor.add(sp); }
+    c.pinDots = [];
+    for (let k = 0; k < 6; k++) { const dt = M(dotGeo, pinMat); dt.position.set(r * 0.62 * Math.cos(k * Math.PI / 3), r * 0.62 * Math.sin(k * Math.PI / 3), PULLEY_W / 2 + 0.07); rotor.add(dt); c.pinDots.push(dt); }
+    const zBack = c.thumb ? -PULLEY_W : (c.gear ? -PULLEY_W * 0.6 : BOARD_Z - c.c.z), zFront = PULLEY_W / 2 + 0.06;
+    const shaft = M(cylZ(0.11, zFront - zBack, 20), c.driver ? driverMat : shaftMat); shaft.position.z = (zFront + zBack) / 2; c.shaft = shaft;
+    grp.add(rotor, shaft);
+  } else if (c.type === 'cam') {
+    const rotor = new THREE.Group(); c.rotor = rotor;
+    rotor.add(M(camShapeGeo(c.profile, 0), c.mat), M(camShapeGeo(c.profile, 0.05), camMat));
+    const zBack = c.thumb ? -GEAR_T : (c.gear ? -GEAR_T * 0.6 : BOARD_Z - c.c.z), zFront = GEAR_T / 2 + 0.01;
+    const shaft = M(cylZ(0.11, zFront - zBack, 20), c.driver ? driverMat : shaftMat); shaft.position.z = (zFront + zBack) / 2; c.shaft = shaft;
+    grp.add(rotor, shaft);
+  } else if (c.type === 'follower') {
+    const body = new THREE.Group(); c.body = body;
+    let tip;
+    if (c.kind === 'knife') { const g = new THREE.ConeGeometry(0.12, 0.26, 4); g.rotateX(Math.PI); g.translate(0, 0.13, 0); tip = M(g, camMat); }
+    else if (c.kind === 'flat') { tip = M(new THREE.BoxGeometry(0.7, 0.06, GEAR_T), camMat); tip.position.y = 0.03; }
+    else { tip = M(cylZ(ROLLER, GEAR_T * 0.9, 24), camMat); tip.position.y = ROLLER; }
+    const rh = FOL_ROD - 0.1, rod = M(new THREE.BoxGeometry(0.12, rh, 0.12), c.mat); rod.position.y = 0.1 + rh / 2;
+    const cap = M(cylZ(0.12, 0.1, 20), c.mat); cap.position.y = FOL_ROD;
+    const dot = M(cylZ(0.075, 0.03, 20), pinMat); dot.position.set(0, FOL_ROD, 0.065);
+    body.add(tip, rod, cap, dot);
+    const guide = new THREE.Group(); c.guide = guide;
+    const sleeve = M(new THREE.BoxGeometry(0.36, 0.4, 0.26), fixedMat);
+    const strut = M(new THREE.BoxGeometry(0.12, 0.12, -BOARD_Z), fixedMat); strut.position.set(0.25, 0, BOARD_Z / 2);
+    guide.add(sleeve, strut);
+    grp.add(body, guide);
+  }
+}
+function moveExtra(c, p) {
+  const dx = p.x - c.c.x, dy = p.y - c.c.y;
+  c.c.x = p.x; c.c.y = p.y;
+  if (c.node) { c.node.pos.x += dx; c.node.pos.y += dy; }
+  if (c.ends) syncRackEnds(c);
+}
+const syncRackEnds = R => R.ends.forEach(n => n.pos.copy(rackEndPos(R, n.end)));
+// While a part is dragged its joints come with it: levers on them swing about their other joint, or slide along if free.
+function anchoredHole(l, i, moving) { const n = l.h[i]; return !!n && !moving.includes(n) && (n.fixed || !!n.pin || !!n.owner || linksAt(n).length > 1); }
+function followMoved(moving, delta) {
+  for (const l of links) {
+    const ii = [...Array(HOLES).keys()].filter(i => moving.includes(l.h[i]));
+    if (!ii.length) continue;
+    const j = [...Array(HOLES).keys()].find(k => anchoredHole(l, k, moving));
+    if (j !== undefined && ii.length === 1) setPivot(l, j, l.h[j].pos.clone(), ii[0], l.h[ii[0]].pos.clone());
+    else if (j === undefined) { if (!moving.includes(l.h[0])) l.h[0].pos.add(delta); if (!moving.includes(l.h[LAST])) l.h[LAST].pos.add(delta); }
+  }
+}
+const partNodes = c => c.ends ? c.ends : c.node ? [c.node] : [];
+const centreOf = c => c.ends ? c.ends[0].pos.clone() : c.node.pos.clone();
+// free a node from every lever that holds it
+function unlinkNode(node) {
+  links.forEach(l => { l.h = l.h.map((n, i) => n === node ? ((i === 0 || i === LAST) ? newNode(n.pos) : null) : n); });
+  freeSliderFrom(node);
+  tidy();
+}
+function freeSliderFrom(node) { sliders.forEach(sl => { if (sl.node === node && node.owner !== sl) { sl.node = newNode(node.pos); sl.node.owner = sl; } }); }
+const sliderOnRack = sl => rackOf(sl.node);
+// lever holes a pivot block or slider block can be dropped onto
+function leverHoleTargets(skip = []) {
+  const out = [], seen = new Set();
+  for (const l of links) for (let i = 0; i < HOLES; i++) {
+    if (skip.some(n => l.h.includes(n))) continue;
+    const n = l.h[i];
+    if (n) { if (seen.has(n) || n.pin || n.fixed || n.owner) continue; seen.add(n); out.push({ type: 'node', node: n, pos: n.pos, label: l.label + ' hole ' + (i + 1) }); }
+    else out.push({ type: 'hole', l, i, pos: holePos(l, i), label: l.label + ' hole ' + (i + 1) });
+  }
+  return out;
+}
+function mergeInto(node, t) {
+  node.pos.copy(t.pos);
+  if (t.type === 'node') links.forEach(l => { l.h = l.h.map(n => n === t.node ? node : n); });
+  else t.l.h[t.i] = node;
+}
+function beginExtraDrag(d, pt) {
+  const c = d.comp;
+  d.off = new V2(c.c.x, c.c.y).sub(pt); d.snap = null; d.ang0 = c.ang;
+  // a slider riding a rack leaves it; anything joined there stays with the rack
+  if (c.type === 'slider' && sliderOnRack(c)) freeSliderFrom(c.node);
+  d.moving = partNodes(c); d.moving.forEach(n => n.held = true);
+  d.last = d.moving.length ? centreOf(c) : null;
+  if (c.type === 'cam' && c.gear) { const g = c.gear; c.gear = null; c.c.z = 0; buildGear(g); buildExtra(c); refreshPickables(); }
+  if (c.type === 'pulley' && c.gear) { const g = c.gear; c.gear = null; c.c.z = PULLEY_Z; buildGear(g); buildExtra(c); refreshPickables(); }
+}
+function dragExtra(d, pt) {
+  dragExtraMove(d, pt);
+  const c = d.comp;
+  if (d.last) { const now = centreOf(c), delta = now.clone().sub(d.last); followMoved(d.moving, delta); d.last = now; }
+}
+function dragExtraMove(d, pt) {
+  const c = d.comp, target = pt.clone().add(d.off); d.snap = null;
+  if (c.type === 'slider') {
+    let re = null;
+    const s0 = sliderS(c), blockAt = target.clone().add(c.node.pos.clone().sub(new V2(c.c.x, c.c.y)));
+    for (const Rk of racks) for (const n of Rk.ends) { if (n === c.node) continue; const dd = n.pos.distanceTo(blockAt); if (dd < TOL_PIN * 1.6 && (!re || dd < re.d)) re = { node: n, R: Rk, d: dd }; }
+    if (re) {
+      if (c.ang !== re.R.ang) { c.ang = re.R.ang; buildExtra(c); refreshPickables(); }
+      const u = dirV(c.ang); c.c.x = re.node.pos.x - u.x * s0; c.c.y = re.node.pos.y - u.y * s0; c.node.pos.copy(re.node.pos); c.c.z = 0;
+      d.snap = { type: 'rackend', node: re.node }; showSnap(re.node.pos, LINK_Z); hint('Slider joins ' + re.R.label + '\u2019s end');
+      return;
+    }
+    if (c.ang !== d.ang0) { c.ang = d.ang0; buildExtra(c); refreshPickables(); }
+  }
+  if (c.type === 'pivot' || c.type === 'slider') {
+    const off = c.node.pos.clone().sub(new V2(c.c.x, c.c.y)), hole = target.clone().add(off);
+    const t = nearest(hole, leverHoleTargets([c.node]));
+    if (t) { target.add(t.pos.clone().sub(hole)); d.snap = t; showSnap(t.pos, LINK_Z); hint((c.type === 'pivot' ? 'Fixed pivot for ' : 'Slider joins ') + t.label); }
+    moveExtra(c, target);
+  } else if (c.type === 'rack') {
+    const { u, n } = rackFrame(c); let best = null;
+    for (const g of gears) if (g.axis === 'z') {
+      const gp = new V2(g.c.x, g.c.y), cand = target.clone().add(n.clone().multiplyScalar(gp.clone().sub(target).dot(n) - rp(g.N)));
+      const err = cand.distanceTo(target), along = gp.clone().sub(cand).dot(u) - c.theta;
+      const sp = rackSpan(c);
+      if (err < TOL_MESH && along >= sp.lo + RACK_P * 1.5 && along <= sp.hi - RACK_P * 1.5 && (!best || err < best.err)) best = { g, err, cand };
+    }
+    moveExtra(c, best ? best.cand : target);
+    if (best) { alignRackToGear(c, best.g); syncRackEnds(c); showGearRing(best.g); hint('Teeth meshed with ' + best.g.label); }
+    else {
+      let sb = null;
+      for (const sl of sliders) if (!sliderOnRack(sl)) for (const e of [0, 1]) {
+        const dd = rackEndPos(c, e).distanceTo(sl.node.pos);
+        if (dd < TOL_PIN * 1.6 && (!sb || dd < sb.dd)) sb = { sl, e, dd };
+      }
+      if (sb) {
+        moveExtra(c, target.clone().add(sb.sl.node.pos.clone().sub(rackEndPos(c, sb.e))));
+        d.snap = { type: 'slider', sl: sb.sl, e: sb.e };
+        showSnap(sb.sl.node.pos, LINK_Z); hint(c.label + '\u2019s end joins ' + sb.sl.label);
+      }
+    }
+  } else if (c.type === 'pulley') {
+    let g = null;
+    for (const o of gears) if (o.axis === 'z' && !mountedOn(o, c) && !stackedOn(o).length && !aboveOf(c).includes(o) && new V2(o.c.x, o.c.y).distanceTo(target) < 0.6) g = o;
+    if (g) { target.set(g.c.x, g.c.y); d.snap = g; showGearRing(g); hint('Mounts on ' + g.label + '\u2019s axle'); }
+    moveExtra(c, target);
+    syncStacks(); refitPinnedLinks(c);
+  } else if (c.type === 'cam') {
+    let g = null;
+    for (const o of gears) if (o.axis === 'z' && !mountedOn(o, c) && !stackedOn(o).length && new V2(o.c.x, o.c.y).distanceTo(target) < 0.6) g = o;
+    if (g) { target.set(g.c.x, g.c.y); d.snap = g; showGearRing(g); hint('Mounts on ' + g.label + '’s axle'); }
+    moveExtra(c, target);
+  } else if (c.type === 'follower') {
+    let best = null;
+    for (const m of cams) { const dd = new V2(m.c.x, m.c.y).distanceTo(target); if (dd < camMaxR(m.profile) + 1.4 && (!best || dd < best.dd)) best = { m, dd }; }
+    if (best) {
+      const v = target.clone().sub(new V2(best.m.c.x, best.m.c.y));
+      c.cam = best.m; c.psi = Math.round(Math.atan2(v.y, v.x) / (Math.PI / 4)) * (Math.PI / 4);
+      const fr = followerFrame(c, best.m.theta); c.c.set(fr.base.x, fr.base.y, best.m.c.z); c.node.pos.copy(fr.top);
+      hint('Rests on ' + best.m.label);
+    } else {
+      c.cam = null; c.c.set(target.x, target.y, 0); c.node.pos.copy(target.clone().add(dirV(c.psi).multiplyScalar(FOL_ROD)));
+    }
+  }
+}
+function joinSliderToRack(sl, Rk, e) {
+  // the slider's block now shares the rack end; levers on either stay joined
+  const end = Rk.ends[e], old = sl.node;
+  links.forEach(l => { l.h = l.h.map(n => n === old ? end : n); });
+  if (Math.abs(Math.sin(sl.ang - Rk.ang)) > 1e-6) { sl.ang = Rk.ang; buildExtra(sl); refreshPickables(); }
+  const s0 = Math.max(-sliderLim(sl), Math.min(sliderLim(sl), sliderS(sl))), u = dirV(sl.ang);
+  sl.c.x = end.pos.x - u.x * s0; sl.c.y = end.pos.y - u.y * s0; sl.node = end;
+  if (sl.driver) setDriver(sl, false);
+}
+function endExtraDrag(d) {
+  const c = d.comp;
+  if (c.type === 'rack') c.t0 = c.theta;   // its rail is centred where it was placed
+  (d.moving || []).forEach(n => n.held = false);
+  if (c.type === 'rack' && d.snap && d.snap.type === 'slider') joinSliderToRack(d.snap.sl, c, d.snap.e);
+  if (c.type === 'slider' && d.snap && d.snap.type === 'rackend') {
+    // the slider's block now shares the rack end; anything on the old block moves across
+    const old = c.node; links.forEach(l => { l.h = l.h.map(n => n === old ? d.snap.node : n); });
+    c.node = d.snap.node; if (c.driver) setDriver(c, false);
+    c.ang = sliderOnRack(c).ang; buildExtra(c); refreshPickables();
+  } else if ((c.type === 'pivot' || c.type === 'slider') && d.snap) mergeInto(c.node, d.snap);
+  if (c.type === 'pulley' && d.snap) {
+    const g = d.snap; releasePins(g); c.gear = g; c.c.z = g.c.z + PULLEY_Z;
+    buildGear(g); buildExtra(c); refreshPickables();
+    flash(c.label + ' is on ' + g.label + '\u2019s axle, so they turn together.', 2400);
+  }
+  if (c.type === 'cam' && d.snap) {
+    const g = d.snap; releasePins(g); c.gear = g; c.c.z = CAM_ON_GEAR_Z;
+    buildGear(g); buildExtra(c); refreshPickables();
+    flash(c.label + ' is on ' + g.label + '’s axle, so they turn together.', 2400);
+  }
+  tidy();
+}
+function stuckText(c) {
+  if (c.type === 'pivot') return c.label + ' is fixed to the board.';
+  if (c.type === 'follower') return c.label + (c.cam ? ' is pushed by its cam, so it can’t move by hand. Turn the cam instead.' : ' isn’t resting on a cam.');
+  return c.label + ' can’t move by hand. It needs to turn about one pivot or gear, and not be held at two points. Pause to change it.';
+}
+
+/* ---------- picking & dragging ---------- */
+const ray = new THREE.Raycaster(), ndc = new V2();
+function setRay(cx, cy) {
+  const r = canvas.getBoundingClientRect();
+  ndc.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+}
+function hitTest(cx, cy) {
+  setRay(cx, cy);
+  for (const h of ray.intersectObjects(pickables, false)) if (h.object.userData.comp) return { comp: h.object.userData.comp, part: h.object.userData.part };
+  return null;
+}
+function planePoint(cx, cy, z = 0) {
+  setRay(cx, cy);
+  const o = ray.ray.origin, d = ray.ray.direction;
+  if (Math.abs(d.z) < 1e-6) return null;
+  const t = (z - o.z) / d.z;
+  return new V2(o.x + d.x * t, o.y + d.y * t);
+}
+const planeZ = c => c.type === 'belt' ? c.a.c.z : c.type === 'link' ? c.z : (c.type === 'pivot' || c.type === 'slider') ? LINK_Z : c.c.z;
+function inCanvas(cx, cy) { const r = canvas.getBoundingClientRect(); return cx >= r.left && cx <= r.right && cy >= r.top && cy <= r.bottom; }
+
+const snapRing = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.03, 10, 32), pinMat);
+snapRing.visible = false; scene.add(snapRing);
+const gearRingMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.55 });
+let gearRing = null;
+function showGearRing(g) {
+  if (gearRing) { scene.remove(gearRing); gearRing.geometry.dispose(); gearRing = null; }
+  if (!g) return;
+  gearRingMat.color = col('--teeth');
+  gearRing = new THREE.Mesh(new THREE.TorusGeometry(g.type === 'pulley' ? g.r + 0.18 : ra(g.N) + 0.1, 0.025, 8, 96), gearRingMat);
+  gearRing.position.copy(g.c); gearRing.quaternion.copy(AX[g.axis].q); scene.add(gearRing);
+}
+
+// Snap targets for a lever hole: gear pins, and every hole of every other lever.
+function snapTargets(lever) {
+  const out = [];
+  const seenX = new Set();
+  for (const x of [...pivots, ...sliders, ...followers]) if (!lever.h.includes(x.node) && !seenX.has(x.node)) { seenX.add(x.node); out.push({ type: 'node', node: x.node, pos: x.node.pos, label: x.label }); }
+  for (const Rk of racks) Rk.ends.forEach(n => { if (!lever.h.includes(n) && !seenX.has(n)) { seenX.add(n); out.push({ type: 'node', node: n, pos: n.pos, label: Rk.label + ' end' }); } });
+  for (const g of [...gears, ...pulleys]) if (pinsActive(g)) for (let k = 0; k < 6; k++) out.push({ type: 'pin', gear: g, k, pos: pinPos(g, k) });
+  const seen = new Set();
+  for (const l of links) if (l !== lever) for (let i = 0; i < HOLES; i++) {
+    const n = l.h[i];
+    if (n) { if (seen.has(n) || seenX.has(n) || lever.h.includes(n)) continue; seen.add(n); out.push({ type: 'node', node: n, pos: n.pos, label: l.label + ' hole ' + (i + 1) }); }
+    else out.push({ type: 'hole', l, i, pos: holePos(l, i), label: l.label + ' hole ' + (i + 1) });
+  }
+  return out;
+}
+function nearest(p, list, filter) {
+  let best = null;
+  for (const c of list) { if (filter && !filter(c)) continue; const d = c.pos.distanceTo(p); if (d < TOL_PIN && (!best || d < best.d)) best = { ...c, d }; }
+  return best;
+}
+const sameTarget = (a, b) => a.type === b.type && (a.type === 'pin' ? a.gear === b.gear && a.k === b.k : a.type === 'node' ? a.node === b.node : a.l === b.l && a.i === b.i);
+// Two holes of one lever can't go on the same gear, or on the same joint.
+const clashes = (a, b) => sameTarget(a, b) || (a.type === 'pin' && b.type === 'pin' && a.gear === b.gear);
+function anchorTarget(l, j) { const n = l.h[j]; if (!n) return null; return n.pin ? { type: 'pin', gear: n.pin.gear, k: n.pin.k } : { type: 'node', node: n }; }
+function attachHole(l, i, s) {
+  const wasFixed = !!(l.h[i] && l.h[i].fixed);
+  if (s.type === 'pin') { const n = (i === 0 || i === LAST) ? l.h[i] : newNode(s.pos); n.fixed = false; n.pin = { gear: s.gear, k: s.k }; n.pos.copy(pinPos(s.gear, s.k)); l.h[i] = n; }
+  else if (s.type === 'node') { if (wasFixed && !s.node.owner) s.node.fixed = true; l.h[i] = s.node; }
+  else { const n = newNode(holePos(s.l, s.i), wasFixed); s.l.h[s.i] = n; l.h[i] = n; }
+}
+// Turn and stretch lever l about hole j (at A) so hole i lands on P. Returns false if the length had to be clamped.
+function setPivot(l, j, A, i, P) {
+  const uL = P.clone().sub(A).multiplyScalar(LAST / (i - j));
+  let L = uL.length(), ok = true;
+  if (L < 1e-6) { uL.copy(l.h[LAST].pos).sub(l.h[0].pos).setLength(MIN_L); L = MIN_L; ok = false; }
+  if (L < MIN_L || L > MAX_L) { L = Math.max(MIN_L, Math.min(MAX_L, L)); uL.setLength(L); ok = false; }
+  const e0 = A.clone().sub(uL.clone().multiplyScalar(j / LAST));
+  l.h[0].pos.copy(e0); l.h[LAST].pos.copy(e0.add(uL)); l.L = L;
+  return ok;
+}
+const snapLabel = s => s.type === 'pin' ? 'Pinned to ' + s.gear.label : 'Joined to ' + s.label;
+function showSnap(p, z) { snapRing.position.set(p.x, p.y, z + 0.08); snapRing.visible = true; }
+
+let hintTimer = 0;
+function hint(text) { const h = $('hint'); if (text) { clearTimeout(hintTimer); h.textContent = text; h.classList.add('on'); } else h.classList.remove('on'); }
+function flash(text, ms = 1800) { hint(text); hintTimer = setTimeout(() => hint(''), ms); }
+
+let drag = null;
+function beginDrag(d, pt) {
+  closeMenu();
+  const c = d.comp;
+  d.snaps = [];
+  if (c.type === 'gear') { d.off = new V2(c.c.x, c.c.y).sub(pt); canvas.style.cursor = 'grabbing'; return; }
+  if (c.type === 'belt') { d.mode = 'none'; return; }
+  if (EXTRA.has(c.type)) { beginExtraDrag(d, pt); canvas.style.cursor = 'grabbing'; return; }
+  const startMove = () => { detachAll(c, true, true); d.mode = 'move'; d.off0 = c.h[0].pos.clone().sub(pt); d.off4 = c.h[LAST].pos.clone().sub(pt); };
+  if (d.part === 'body') startMove();
+  else {
+    // Pull hole i free, then turn the lever about whatever else still holds it.
+    const i = d.i = +d.part.slice(4);
+    const wasFixed = !!(c.h[i] && c.h[i].fixed && !c.h[i].owner);
+    if (i === 0 || i === LAST) c.h[i] = newNode(c.h[i].pos, wasFixed); else c.h[i] = wasFixed ? newNode(holePos(c, i), true) : null;
+    tidy();
+    const others = connectedHoles(c).filter(j => j !== i);
+    if (others.length >= 2) { d.mode = 'none'; flash('Hole ' + (i + 1) + ' released. The lever is still held at two holes, so drag the bar to move it.', 2600); }
+    else if (others.length === 1 || i === 0 || i === LAST) {
+      d.mode = 'pivot'; d.j = others.length ? others[0] : LAST - i;
+      d.anchor = anchorTarget(c, d.j);
+      for (const e of [0, LAST]) if (e !== d.j) { c.h[e] = newNode(c.h[e].pos, c.h[e].fixed && !c.h[e].owner); c.h[e].held = true; }
+      tidy();
+    } else startMove();
+  }
+  canvas.style.cursor = 'grabbing';
+}
+function dragTo(d, pt) {
+  const c = d.comp;
+  snapRing.visible = false; showGearRing(null); hint('');
+  if (c.type === 'belt') return;
+  if (EXTRA.has(c.type)) { dragExtra(d, pt); return; }
+  if (c.type === 'gear') {
+    const target = pt.clone().add(d.off);
+    c.stackOn = null; c.layer = 0;
+    c.c.set(target.x, target.y, gearZ(c));
+    const above = aboveOf(c);
+    // stack: centre over a facing gear that has room on top
+    if (c.axis === 'z') {
+      let base = null;
+      for (const o of [...gears, ...pulleys]) {
+        if (o === c || above.includes(o) || stackedOn(o).length) continue;
+        if (o.type === 'gear' && (o.axis !== 'z' || layerOf(o) >= MAX_LAYER || mountedOn(o))) continue;
+        if (o.type === 'pulley' && o.gear === c) continue;
+        const dd = new V2(o.c.x, o.c.y).distanceTo(target);
+        if (dd < 0.45 && (!base || dd < base.dd)) base = { o, dd };
+      }
+      if (base) {
+        c.stackOn = base.o; syncStacks(); showGearRing(base.o);
+        hint('Stacked on ' + base.o.label + '\u2019s axle. They turn together.');
+        refitPinnedLinks(c); return;
+      }
+    }
+    let best = null;
+    for (const o of gears) {
+      if (o === c || above.includes(o)) continue;
+      const pose = snapPose(c, o, target); if (!pose) continue;
+      const err = new V2(pose.x, pose.y).distanceTo(target);
+      if (err < TOL_MESH && (!best || err < best.err)) best = { o, err, pose };
+    }
+    if (c.axis === 'z') for (const Rk of racks) {
+      const pose = gearOnRack(c, Rk, target); if (!pose) continue;
+      const err = new V2(pose.x, pose.y).distanceTo(target);
+      if (err < TOL_MESH && (!best || err < best.err)) best = { rack: Rk, err, pose };
+    }
+    if (best && best.rack) { c.c.copy(best.pose); alignGearToRack(c, best.rack); hint('Teeth meshed with ' + best.rack.label); }
+    else if (best) {
+      if (c.axis === 'z' && best.o.axis === 'z') c.layer = layerOf(best.o);
+      c.c.copy(best.pose); alignPhase(c, best.o); showGearRing(best.o);
+      hint((c.axis === best.o.axis ? 'Teeth meshed with ' : 'Right-angle mesh with ') + best.o.label);
+    }
+    syncStacks();
+    refitPinnedLinks(c);
+  } else if (d.mode === 'move') {
+    // Slide the whole lever; the hole nearest a target snaps, and a second hole may snap by turning about the first.
+    d.snaps = [];
+    const e0 = pt.clone().add(d.off0), e4 = pt.clone().add(d.off4);
+    c.h[0].pos.copy(e0); c.h[LAST].pos.copy(e4);
+    const list = snapTargets(c);
+    let best = null;
+    for (let i = 0; i < HOLES; i++) { const s = nearest(holePos(c, i), list); if (s && (!best || s.d < best.s.d)) best = { i, s }; }
+    if (best) {
+      const shift = best.s.pos.clone().sub(holePos(c, best.i));
+      c.h[0].pos.add(shift); c.h[LAST].pos.add(shift);
+      d.snaps.push(best); showSnap(best.s.pos, c.z);
+      let best2 = null;
+      for (let k = 0; k < HOLES; k++) if (k !== best.i) { const s = nearest(holePos(c, k), list, t => !clashes(t, best.s)); if (s && (!best2 || s.d < best2.s.d)) best2 = { i: k, s }; }
+      if (best2 && setPivot(c, best.i, best.s.pos, best2.i, best2.s.pos)) { d.snaps.push(best2); hint('Two holes connected'); }
+      else hint('Hole ' + (best.i + 1) + ': ' + snapLabel(best.s).toLowerCase());
+    }
+  } else if (d.mode === 'pivot') {
+    d.snaps = [];
+    const A = c.h[d.j] ? c.h[d.j].pos.clone() : holePos(c, d.j);
+    let P = pt.clone();
+    const s = nearest(P, snapTargets(c), t => !(d.anchor && clashes(t, d.anchor)));
+    if (s) P = s.pos.clone();
+    const ok = setPivot(c, d.j, A, d.i, P);
+    if (s && ok) { d.snaps.push({ i: d.i, s }); showSnap(s.pos, c.z); hint('Hole ' + (d.i + 1) + ': ' + snapLabel(s).toLowerCase()); }
+  }
+  if (c.type === 'link') syncFixed(c);
+}
+function endDrag(d) {
+  const c = d.comp;
+  if (EXTRA.has(c.type)) endExtraDrag(d);
+  if (c.type === 'gear' && c.stackOn) {
+    const n = releasePins(c) + releasePins(c.stackOn);
+    belts.forEach(b => b.key = null);
+    flash(c.label + ' is stacked on ' + c.stackOn.label + '. They share an axle and turn together.' + (n ? ' Pins on stacked gears can\u2019t take levers, so ' + n + ' lever hole' + (n > 1 ? 's were' : ' was') + ' released.' : ''), 3000);
+  }
+  if (c.type === 'link') {
+    (d.snaps || []).forEach(({ i, s }) => attachHole(c, i, s));
+    syncFixed(c);
+    allNodes().forEach(n => n.held = false);
+    tidy();
+  }
+  snapRing.visible = false; showGearRing(null);
+  clearTimeout(hintTimer); hintTimer = setTimeout(() => hint(''), 900);
+  canvas.style.cursor = '';
+}
+
+function gearPointerAngle(g, ev) {
+  if (g.axis !== 'z') return (ev.clientX - ev.clientY) * 0.015;
+  const pt = planePoint(ev.clientX, ev.clientY, g.c.z); if (!pt) return 0;
+  return Math.atan2(pt.y - g.c.y, pt.x - g.c.x);
+}
+// Play mode: grabbing a part works the mechanism; nothing detaches or moves out of place.
+function startHand(h, ev) {
+  let c = h.comp;
+  if (c.type === 'slider' && sliderOnRack(c)) c = sliderOnRack(c);
+  if (c.type === 'belt') c = c.a;
+  hand = { comp: c, id: ev.pointerId, sx: ev.clientX, sy: ev.clientY, moved: false };
+  if (c.type === 'link') {
+    const pt = planePoint(ev.clientX, ev.clientY, c.z) || holePos(c, 2);
+    const a = c.h[0].pos, ab = c.h[LAST].pos.clone().sub(a);
+    hand.t = Math.max(0, Math.min(1, pt.clone().sub(a).dot(ab) / Math.max(1e-9, ab.lengthSq())));
+    hand.target = pt;
+  } else if (c.type === 'rack') { hand.s0 = hand.s = c.theta; hand.p0 = planePoint(ev.clientX, ev.clientY, 0); }
+  else if (c.type === 'slider' || c.type === 'pivot' || c.type === 'follower') hand.target = planePoint(ev.clientX, ev.clientY, LINK_Z);
+  else { hand.angle = c.theta; hand.last = gearPointerAngle(c, ev); }
+  canvas.style.cursor = 'grabbing';
+}
+function moveHand(ev) {
+  if (Math.hypot(ev.clientX - hand.sx, ev.clientY - hand.sy) > 5) hand.moved = true;
+  const c = hand.comp;
+  if (c.type === 'link') { const pt = planePoint(ev.clientX, ev.clientY, c.z); if (pt) hand.target = pt; }
+  else if (c.type === 'rack') { const pt = planePoint(ev.clientX, ev.clientY, 0); if (pt && hand.p0) hand.s = hand.s0 + pt.clone().sub(hand.p0).dot(dirV(c.ang)); }
+  else if (c.type === 'slider' || c.type === 'pivot' || c.type === 'follower') { const pt = planePoint(ev.clientX, ev.clientY, LINK_Z); if (pt) hand.target = pt; }
+  else {
+    const a = gearPointerAngle(c, ev);
+    hand.angle += c.axis === 'z' ? wrap(a - hand.last) : a - hand.last; hand.last = a;
+    hand.angle = c.theta + Math.max(-0.5, Math.min(0.5, hand.angle - c.theta));
+  }
+}
+function onDown(ev) {
+  if (ev.button !== 0) return;
+  const h = hitTest(ev.clientX, ev.clientY);
+  if (h) {
+    controls.enabled = false;
+    canvas.setPointerCapture(ev.pointerId);
+    if (playing) { closeMenu(); startHand(h, ev); return; }
+    drag = { ...h, sx: ev.clientX, sy: ev.clientY, moved: false, id: ev.pointerId };
+  } else drag = { empty: true, sx: ev.clientX, sy: ev.clientY, moved: false, id: ev.pointerId };
+}
+canvas.addEventListener('pointermove', ev => {
+  if (hand) { if (ev.pointerId === hand.id) moveHand(ev); return; }
+  if (!drag) { canvas.style.cursor = hitTest(ev.clientX, ev.clientY) ? 'grab' : ''; return; }
+  if (ev.pointerId !== drag.id) return;
+  if (!drag.moved && Math.hypot(ev.clientX - drag.sx, ev.clientY - drag.sy) > 5) {
+    drag.moved = true;
+    if (!drag.empty) beginDrag(drag, planePoint(drag.sx, drag.sy, planeZ(drag.comp)));
+  }
+  if (drag.moved && !drag.empty) { const pt = planePoint(ev.clientX, ev.clientY, planeZ(drag.comp)); if (pt) dragTo(drag, pt); }
+});
+function onUp(ev) {
+  if (hand && ev.pointerId === hand.id) {
+    if (!hand.moved) flash('Pause to edit parts. While playing, drag a part to work the mechanism by hand.', 2600);
+    hand = null; controls.enabled = true; canvas.style.cursor = ''; return;
+  }
+  if (!drag || ev.pointerId !== drag.id) return;
+  if (beltFrom && !drag.moved) finishBelt(drag.empty ? null : drag.comp);
+  else if (!drag.empty) { if (drag.moved) endDrag(drag); else select(drag.comp, true); }
+  else if (!drag.moved) select(null);
+  controls.enabled = true; drag = null;
+}
+canvas.addEventListener('pointerup', onUp);
+canvas.addEventListener('pointercancel', onUp);
+
+/* ---------- parts rack: drag in, or click to add ---------- */
+let pal = null;
+const ghost = document.createElement('div'); ghost.className = 'ghost'; ghost.hidden = true; document.body.appendChild(ghost);
+const makeNew = (type, pt) => type === 'gear' ? createGear(20, pt.x, pt.y) : type === 'link' ? createLink(pt.x - 1.2, pt.y, pt.x + 1.2, pt.y) : createExtra(type, pt);
+document.querySelectorAll('.part').forEach(card => {
+  card.addEventListener('pointerdown', ev => {
+    if (ev.button !== 0) return;
+    ev.preventDefault();
+    if (playing) { setPlay(false); flash('Paused so you can build. Press Play to run it again.', 2400); }
+    pal = { type: card.dataset.type, sx: ev.clientX, sy: ev.clientY, moved: false, comp: null, drag: null, label: card.querySelector('span').textContent };
+  });
+  card.addEventListener('click', ev => { if (ev.detail === 0) { if (playing) setPlay(false); addAtFreeSpot(card.dataset.type); } });
+});
+document.addEventListener('pointermove', ev => {
+  if (!pal) return;
+  if (pal.tpl) { tplMove(ev); return; }
+  if (!pal.moved && Math.hypot(ev.clientX - pal.sx, ev.clientY - pal.sy) > 5) { pal.moved = true; closeMenu(); }
+  if (!pal.moved) return;
+  if (inCanvas(ev.clientX, ev.clientY)) {
+    ghost.hidden = true;
+    const pt = planePoint(ev.clientX, ev.clientY, pal.type === 'link' ? LINK_Z : 0); if (!pt) return;
+    if (!pal.comp) {
+      pal.comp = makeNew(pal.type, pt);
+      pal.drag = { comp: pal.comp, part: pal.type === 'gear' ? 'gear' : 'body' };
+      beginDrag(pal.drag, planePoint(ev.clientX, ev.clientY, planeZ(pal.comp)));
+    }
+    dragTo(pal.drag, planePoint(ev.clientX, ev.clientY, planeZ(pal.comp)));
+  } else {
+    if (pal.comp) { removeComp(pal.comp); pal.comp = null; hint(''); snapRing.visible = false; showGearRing(null); }
+    ghost.hidden = false; ghost.textContent = pal.label;
+    ghost.style.left = ev.clientX + 'px'; ghost.style.top = ev.clientY + 'px';
+  }
+});
+document.addEventListener('pointerup', () => {
+  if (!pal) return;
+  ghost.hidden = true;
+  if (pal.tpl) { if (pal.built) finishTemplate(pal.built); pal = null; return; }
+  if (pal.comp) { endDrag(pal.drag); select(pal.comp, true); }
+  else if (!pal.moved) addAtFreeSpot(pal.type);
+  pal = null;
+});
+function addAtFreeSpot(type) {
+  const r = canvas.getBoundingClientRect();
+  const c = planePoint(r.left + r.width / 2, r.top + r.height / 2) || new V2();
+  const mid = l => holePos(l, 2);
+  const xy = g => new V2(g.c.x, g.c.y);
+  const free = p => type === 'gear'
+    ? gears.every(g => xy(g).distanceTo(p) > ra(g.N) + ra(20) + 0.3) && links.every(l => mid(l).distanceTo(p) > 1.4)
+    : gears.every(g => xy(g).distanceTo(p) > ra(g.N) + 0.4) && links.every(l => mid(l).distanceTo(p) > 0.6);
+  let spot = c.clone();
+  outer: for (let ring = 0; ring < 8; ring++) for (let i = 0; i < Math.max(1, ring * 8); i++) {
+    const a = i / Math.max(1, ring * 8) * TAU, p = new V2(c.x + ring * 1.1 * Math.cos(a), c.y + ring * 1.1 * Math.sin(a));
+    if (free(p)) { spot = p; break outer; }
+  }
+  select(makeNew(type, spot), true);
+}
+
+/* ---------- selection & menu ---------- */
+const menu = $('menu');
+function select(c, open) {
+  selected = c;
+  gears.forEach(g => g.plateMat.emissive.setHex(0));
+  links.forEach(l => l.mat.emissive.setHex(0));
+  [...pivots, ...sliders, ...racks, ...cams, ...followers, ...pulleys].forEach(x => x.mat.emissive.setHex(0));
+  beltMat.emissive.setHex(0);
+  if (c) (c.type === 'gear' ? c.plateMat : c.mat).emissive = col('--accent').multiplyScalar(0.28);
+  extraFor = null;
+  if (c && open) { menu.hidden = false; fillMenu(); placeMenu(); } else closeMenu();
+}
+function closeMenu() { menu.hidden = true; }
+function holeText(l, i) {
+  const n = l.h[i];
+  if (rackOf(n)) return 'on ' + n.owner.label + '\u2019s end';
+  if (n.owner) return 'on ' + n.owner.label;
+  if (n.pin) return 'moving joint on ' + n.pin.gear.label;
+  const others = linksAt(n).filter(x => x !== l).map(x => x.label).join(', ');
+  if (n.fixed) return 'fixed pivot' + (others ? ', joined to ' + others : '');
+  return 'moving joint with ' + others;
+}
+const holeBtns = [];
+for (let i = 0; i < HOLES; i++) {
+  const b = document.createElement('button'); b.textContent = i + 1; b.id = 'mHole' + i;
+  b.onclick = () => { if (selected && selected.type === 'link') toggleFixed(selected, i); };
+  $('mHoles').appendChild(b); holeBtns.push(b);
+}
+function fillMenu() {
+  const c = selected; if (!c) return;
+  $('mTitle').textContent = c.label;
+  const isG = c.type === 'gear', isL = c.type === 'link';
+  $('mGear').hidden = !isG; $('mLink').hidden = !isL; $('mExtra').hidden = isG || isL;
+  if (!isG && !isL) { fillExtra(c); return; }
+  if (isG) {
+    $('mDriver').checked = c.driver;
+    $('mAxis').textContent = c.axis.toUpperCase();
+    $('mAxisNote').textContent = AX[c.axis].desc;
+    $('mTeeth').textContent = c.N + 'T';
+    $('mTeethDn').disabled = c.N <= 12; $('mTeethUp').disabled = c.N >= 40;
+    $('mShaft').checked = c.protrude;
+    let note;
+    if (c.driver) note = 'Driver at ' + rpm + ' RPM.';
+    else if (typeof c.ratio === 'number') { const gd = gears.find(g => g.driver); note = 'Turns ' + Math.abs(c.ratio).toFixed(2) + '× driver speed' + (gd && c.axis === gd.axis ? ', ' + (c.ratio < 0 ? 'opposite' : 'same') + ' direction.' : '.'); }
+    else if (c.ratio === 'osc') note = 'Moved by a link, so it rocks or turns unevenly.';
+    else note = 'Not connected to the driver.';
+    if (c.protrude && c.axis === 'z') note += ' Pins blocked by the shaft.';
+    if (c.stackOn) note += ' Stacked on ' + c.stackOn.label + ', so they turn together.';
+    if (stackedOn(c).length) note += ' ' + stackedOn(c).map(x => x.label).join(', ') + ' stacked on it.';
+    $('mGearNote').textContent = note;
+  } else {
+    $('mLDriver').checked = !!c.driver;
+    const f = fixedHoles(c);
+    $('mDriveNote').hidden = !c.driver;
+    $('mRotRow').hidden = !(c.driver && f.length === 1); $('mLRotate').checked = !!c.rotate;
+    $('mDriveNote').textContent = f.length >= 2 ? 'Held by two fixed pivots, so it can\u2019t move. Free one to drive with it.'
+      : f.length === 1 ? (c.rotate ? 'Turns a full circle about its fixed pivot (hole ' + (f[0] + 1) + '), like a crank.' : 'Rocks back and forth about its fixed pivot (hole ' + (f[0] + 1) + ').') : 'No fixed pivot, so it slides back and forth along its length.';
+    $('mLen').textContent = c.L.toFixed(2);
+    const conn = connectedHoles(c), held = conn.length >= 2;
+    $('mLenDn').disabled = held || c.L <= MIN_L; $('mLenUp').disabled = held || c.L >= MAX_L;
+    $('mSpacing').textContent = HOLES + ' holes, ' + (c.L / LAST).toFixed(2) + ' apart' + (held ? '. Length is set by the two connected holes.' : '.');
+    $('mLinkNote').textContent = conn.length ? conn.map(i => 'Hole ' + (i + 1) + ' ' + holeText(c, i)).join('. ') + '.' : 'No holes connected. Drag a hole onto a gear pin or another lever’s hole.';
+    $('mDetach').disabled = !conn.length;
+    holeBtns.forEach((b, i) => {
+      const n = c.h[i], fx = !!(n && n.fixed), pin = !!(n && n.pin), joined = holeConnected(c, i) && !fx;
+      b.className = fx ? 'fixed' : joined ? 'joined' : '';
+      b.disabled = pin || !!(n && n.owner);
+      const what = fx ? 'fixed pivot' : joined ? 'moving joint' : 'free (moving)';
+      b.title = 'Hole ' + (i + 1) + ': ' + what + (pin ? '' : '. Tap to make it ' + (fx ? 'a moving joint' : 'a fixed pivot'));
+      b.setAttribute('aria-label', b.title); b.setAttribute('aria-pressed', fx);
+    });
+  }
+}
+function placeMenu() {
+  if (menu.hidden || !selected) return;
+  const c = selected;
+  const m = c.type === 'link' ? holePos(c, 2) : null;
+  const p = c.type === 'gear' ? new V3(c.c.x + ra(c.N), c.c.y + ra(c.N) * 0.4, c.c.z) : c.type === 'link' ? new V3(m.x, m.y, c.z) : c.type === 'belt' ? new V3((c.a.c.x + c.b.c.x) / 2, (c.a.c.y + c.b.c.y) / 2, c.a.c.z) : new V3(c.c.x + 0.8, c.c.y + 0.4, c.c.z);
+  p.project(camera);
+  const r = stage.getBoundingClientRect();
+  let x = (p.x + 1) / 2 * r.width + 14, y = (1 - p.y) / 2 * r.height - 40;
+  const w = menu.offsetWidth, h = menu.offsetHeight;
+  if (x + w > r.width - 8) x = (p.x + 1) / 2 * r.width - w - 60;
+  x = Math.max(8, Math.min(x, r.width - w - 8)); y = Math.max(8, Math.min(y, r.height - h - 8));
+  menu.style.left = x + 'px'; menu.style.top = y + 'px';
+}
+$('mClose').onclick = () => select(null);
+// Only one driver at a time: a gear, lever, slider, rack or cam.
+function markDriver(c, on) {
+  if (c.type === 'belt') return;
+  if (c.type === 'gear' || c.type === 'cam' || c.type === 'pulley') c.shaft.material = on ? driverMat : shaftMat;
+  else if (c.type === 'link') c.caps.forEach(m => m.material = on ? driverMat : c.mat);
+  else if (c.driverMesh) c.driverMesh.material = on ? driverMat : c.mat;
+}
+function setDriver(c, on) {
+  allComps().forEach(x => { if (x.driver) { x.driver = false; markDriver(x, false); } });
+  if (on) { c.driver = true; markDriver(c, true); delete c.phase; if (c.type === 'link') captureDrive(c); }
+  fillMenu();
+}
+$('mLRotate').onchange = e => { if (selected && selected.type === 'link') { selected.rotate = e.target.checked; captureDrive(selected); fillMenu(); } };
+
+// menu for the basic parts
+let extraFor = null;
+const CYCLE = {
+  slider: { label: 'Track', key: 'ang', vals: [0, Math.PI / 2, Math.PI / 4, 3 * Math.PI / 4], names: ['Across', 'Up–down', 'Diagonal ↗', 'Diagonal ↖'] },
+  rack: { label: 'Teeth face', key: 'ang', vals: [0, -Math.PI / 2, Math.PI, Math.PI / 2], names: ['Up', 'Right', 'Down', 'Left'] },
+  pulley: { label: 'Size', key: 'r', vals: PULLEY_SIZES, names: PULLEY_SIZES.map(r => '\u00d8 ' + diaMM(r) + ' mm') },
+  belt: { label: 'Drive', key: 'crossed', vals: [false, true], names: ['Open', 'Crossed'] },
+  cam: { label: 'Profile', key: 'profile', vals: PROFILES, names: ['Pear', 'Snail', 'Eccentric', 'Ellipse'] },
+  follower: { label: 'Tip', key: 'kind', vals: FOLTYPES, names: ['Roller', 'Flat foot', 'Knife edge'] },
+};
+const cycleIndex = (c, cy) => Math.max(0, cy.vals.findIndex(v => typeof v !== 'number' ? v === c[cy.key] : c.type === 'slider' ? Math.abs(Math.sin(v - c.ang)) < 1e-6 : Math.abs(wrap(v - c[cy.key])) < 1e-6));
+const CAM_FACTS = {
+  pear: 'Follower rests for about half a turn, then rises and falls. Turns either way.',
+  snail: 'Follower rises steadily, then drops suddenly. Turns one way only.',
+  eccentric: 'Smooth, gradual rise and fall. Turns either way.',
+  ellipse: 'Two rises and two falls every turn.',
+};
+const TIP_FACTS = { knife: 'Follows detailed profiles but wears the cam.', flat: 'Compact, with some wear on the cam.', roller: 'Rolls on the cam, so the least wear.' };
+function extraNote(c) {
+  const joined = c.node ? linksAt(c.node).map(l => l.label) : [];
+  if (c.type === 'pivot') return joined.length ? 'Fixed pivot holding ' + joined.join(', ') + '.' : 'A fixed pivot on the board. Drag it onto a lever hole, or a lever hole onto it.';
+  if (c.type === 'slider' && sliderOnRack(c)) return 'Joined to the end of ' + sliderOnRack(c).label + ', so it slides with the rack.' + (joined.length ? ' Also holds ' + joined.join(', ') + '.' : '');
+  if (c.type === 'slider') return (c.driver ? 'Slides back and forth along its track (reciprocating). ' : '') + (joined.length ? 'Joined to ' + joined.join(', ') + '.' : 'Drag it onto a lever hole, or a lever hole onto its block.');
+  if (c.type === 'rack') {
+    const m = gears.filter(g => rackMeshed(c, g)).map(g => g.label);
+    const on = new Set(); c.ends.forEach(n => { linksAt(n).forEach(l => on.add(l.label)); sliders.forEach(sl => { if (sl.node === n) on.add(sl.label); }); });
+    return 'Make it longer if the mechanism stops at the end of the rail. ' + (m.length ? 'Meshed with ' + m.join(', ') + '. Rack and pinion turns rotary motion into linear motion.' : 'Bring a gear\u2019s teeth to the rack teeth to mesh them.') +
+      (on.size ? ' Ends joined to ' + [...on].join(', ') + '.' : ' Each end has a hole for a lever or slider.');
+  }
+  if (c.type === 'pulley') {
+    const bs = belts.filter(b => b.a === c || b.b === c);
+    let t = 'Diameter ' + diaMM(c.r) + ' mm. ' + (c.gear ? 'On ' + c.gear.label + '\u2019s axle, so they turn together. ' : '') +
+      (stackedOn(c).length ? stackedOn(c).map(x => x.label).join(', ') + ' stacked on it, so they turn together. ' : '');
+    if (typeof c.ratio === 'number' && !c.driver) t += 'Turns ' + Math.abs(c.ratio).toFixed(2) + '\u00d7 driver speed, ' + (c.ratio < 0 ? 'opposite' : 'same') + ' direction. ';
+    return t + (bs.length ? 'Open drive turns both pulleys the same way; crossed drive turns them opposite ways.' : 'Add a belt to run it to another pulley. Then choose open or crossed drive here.');
+  }
+  if (c.type === 'belt') {
+    if (!beltOK(c)) return Math.abs(c.a.c.z - c.b.c.z) > 0.01 ? 'The pulleys are at different heights, so the belt can\u2019t run.' : 'The pulleys are too close for a belt. Move them apart.';
+    const da = diaMM(c.a.r), db = diaMM(c.b.r);
+    return (c.crossed ? 'Crossed drive: the pulleys turn in opposite directions. ' : 'Open drive: both pulleys turn the same way. ') +
+      'Speed of ' + c.b.label + ' = speed of ' + c.a.label + ' \u00d7 ' + da + ' \u00f7 ' + db + ' (velocity ratio ' + frac(da, db) + ').';
+  }
+  if (c.type === 'cam') return (c.gear ? 'On ' + c.gear.label + '’s axle, so they turn together. ' : '') + CAM_FACTS[c.profile] + (followers.some(f => f.cam === c) ? '' : ' Drag a follower next to it.');
+  if (c.type === 'follower') return (c.cam ? 'Rides on ' + c.cam.label + '. ' : 'Drag it next to a cam to rest on it. ') + TIP_FACTS[c.kind] + ' Its top hole can join a lever.';
+  return '';
+}
+function fillExtra(c) {
+  const cy = CYCLE[c.type], canDrive = (c.type === 'slider' && !sliderOnRack(c)) || c.type === 'rack' || c.type === 'cam' || c.type === 'pulley';
+  if (extraFor === c && !!$('mXDriver') !== canDrive) extraFor = null;
+  if (extraFor !== c) {
+    extraFor = c;
+    $('mExtra').innerHTML = (canDrive ? '<label class="row"><input type="checkbox" id="mXDriver"> Driver (starts motion)</label>' : '') +
+      (cy ? '<div class="row"><span>' + cy.label + '</span><button class="axis-btn" id="mXCycle"></button></div>' : '') +
+      (c.type === 'slider' || c.type === 'rack' ? '<div class="row"><span>Length</span><div class="stepper"><button id="mXLenDn" aria-label="Shorter">\u2212</button><output id="mXLen"></output><button id="mXLenUp" aria-label="Longer">+</button></div></div>' : '') +
+      '<div class="note" id="mXNote"></div>' +
+      (partNodes(c).length ? '<button class="small-btn" id="mXDetach">Detach joined levers</button>' : '') +
+      (c.type === 'pulley' ? '<div class="msec" id="mXBelts"></div><button class="small-btn" id="mXBelt">Add belt</button>' : '');
+    if (c.type === 'pulley') {
+      $('mXBelt').onclick = () => startBelt(c);
+      $('mXBelts').onclick = e => {
+        const btn = e.target.closest('button[data-belt]'); if (!btn) return;
+        const b = belts.find(x => x.id === btn.dataset.belt); if (!b) return;
+        b.crossed = !b.crossed; b.key = null; fillMenu();
+      };
+    }
+    if (partNodes(c).length) $('mXDetach').onclick = () => { if (c.type === 'slider' && sliderOnRack(c)) freeSliderFrom(c.node); else partNodes(c).forEach(unlinkNode); extraFor = null; fillMenu(); };
+    if (canDrive) $('mXDriver').onchange = e => setDriver(c, e.target.checked);
+    if (cy) $('mXCycle').onclick = () => cycleExtra(c);
+    if (c.type === 'slider' || c.type === 'rack') {
+      const step = d => { if (c.type === 'slider') setSliderLen(c, (c.len || SL_LEN) + d * 0.5); else setRackLen(c, (c.T || RACK_T) + d * 2); fillMenu(); };
+      $('mXLenDn').onclick = () => step(-1); $('mXLenUp').onclick = () => step(1);
+    }
+  }
+  if (canDrive) $('mXDriver').checked = !!c.driver;
+  if (cy) $('mXCycle').textContent = cy.names[cycleIndex(c, cy)];
+  if (c.type === 'slider') { $('mXLen').textContent = (c.len || SL_LEN).toFixed(1); $('mXLenDn').disabled = (c.len || SL_LEN) <= 2; $('mXLenUp').disabled = (c.len || SL_LEN) >= 12; }
+  if (c.type === 'rack') { const T = c.T || RACK_T; $('mXLen').textContent = T + 'T'; $('mXLenDn').disabled = T <= 7; $('mXLenUp').disabled = T >= 41; }
+  $('mXNote').textContent = extraNote(c);
+  if (c.type === 'pulley') {
+    const bs = belts.filter(b => b.a === c || b.b === c);
+    const html = bs.map(b => '<div class="row"><span>Belt to ' + (b.a === c ? b.b : b.a).label + '</span><button class="axis-btn" data-belt="' + b.id + '" title="Tap to switch open and crossed drive">' + (b.crossed ? 'Crossed' : 'Open') + '</button></div>').join('');
+    if ($('mXBelts').innerHTML !== html) $('mXBelts').innerHTML = html;
+  }
+}
+function cycleExtra(c) {
+  const cy = CYCLE[c.type], v = cy.vals[(cycleIndex(c, cy) + 1) % cy.vals.length];
+  if (c.type === 'slider') { if (sliderOnRack(c)) freeSliderFrom(c.node); else unlinkNode(c.node); c.ang = v; c.node.pos.copy(sliderPoint(c, -sliderLim(c))); }
+  else if (c.type === 'rack') { c.ends.forEach(unlinkNode); c.ang = v; c.theta = 0; syncRackEnds(c); }
+  else c[cy.key] = v;
+  buildExtra(c); if (c.driver) markDriver(c, true);
+  refreshPickables(); fillMenu();
+}
+$('mDriver').onchange = e => { if (selected) setDriver(selected, e.target.checked); };
+$('mLDriver').onchange = e => { if (selected) setDriver(selected, e.target.checked); };
+function rebuildKeepingMesh(c, mutate) {
+  const partners = meshAdj().get(c).map(x => x.g);
+  mutate();
+  c.c.z = gearZ(c);
+  buildGear(c); refreshPickables();
+  resnap(c, partners);
+  refitPinnedLinks(c);
+  select(c, true);
+}
+$('mAxis').onclick = () => {
+  const c = selected; if (!c || c.type !== 'gear') return;
+  rebuildKeepingMesh(c, () => {
+    c.stackOn = null; c.layer = 0; stackedOn(c).forEach(g => g.stackOn = null);
+    c.axis = AX_ORDER[(AX_ORDER.indexOf(c.axis) + 1) % 3];
+    if (c.axis !== 'z') { const n = releasePins(c); if (n) flash('Pins only take links when the gear faces the board: ' + n + ' link end' + (n > 1 ? 's' : '') + ' released'); }
+  });
+};
+function changeTeeth(dN) {
+  const c = selected; if (!c || c.type !== 'gear') return;
+  const N = Math.max(12, Math.min(40, c.N + dN)); if (N === c.N) return;
+  rebuildKeepingMesh(c, () => { c.N = N; });
+}
+$('mTeethDn').onclick = () => changeTeeth(-4);
+$('mTeethUp').onclick = () => changeTeeth(4);
+$('mShaft').onchange = e => {
+  const c = selected; if (!c) return;
+  c.protrude = e.target.checked;
+  if (c.protrude) { const n = releasePins(c); if (n) flash('Shaft blocks the pins: ' + n + ' link end' + (n > 1 ? 's' : '') + ' released'); }
+  buildGear(c); refreshPickables(); select(c, true);
+};
+function changeLen(dL) {
+  const c = selected; if (!c || c.type !== 'link') return;
+  const conn = connectedHoles(c); if (conn.length >= 2) return;
+  const L = Math.max(MIN_L, Math.min(MAX_L, +(c.L + dL).toFixed(2)));
+  // keep the connected hole (or hole 1) where it is and grow the lever around it
+  const j = conn.length ? conn[0] : 0, A = holePos(c, j);
+  const uL = c.h[LAST].pos.clone().sub(c.h[0].pos); if (uL.lengthSq() < 1e-9) uL.set(1, 0); uL.setLength(L);
+  const e0 = A.clone().sub(uL.clone().multiplyScalar(j / LAST));
+  if (j !== 0) c.h[0].pos.copy(e0);
+  if (j !== LAST) c.h[LAST].pos.copy(e0.add(uL));
+  c.L = L; fillMenu();
+}
+$('mLenDn').onclick = () => changeLen(-0.4);
+$('mLenUp').onclick = () => changeLen(0.4);
+$('mDetach').onclick = () => { const c = selected; if (!c) return; detachAll(c, false, false); fillMenu(); };
+$('mRemove').onclick = () => { if (selected) removeComp(selected); };
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { if (beltFrom) { beltFrom = null; hint(''); } select(null); }
+  if ((e.key === 'Delete' || e.key === 'Backspace') && selected && !playing && document.activeElement === document.body) removeComp(selected);
+});
+
+/* ---------- top bar ---------- */
+function setPlay(p) {
+  playing = p;
+  if (p) { closeMenu(); select(null); }
+  $('playLbl').textContent = p ? 'Pause' : 'Play';
+  $('play').setAttribute('aria-label', p ? 'Pause' : 'Play');
+  $('playIcon').innerHTML = p ? '<rect x="3" y="2" width="3.5" height="12" rx="1"/><rect x="9.5" y="2" width="3.5" height="12" rx="1"/>' : '<path d="M4 2.5v11l9-5.5z"/>';
+}
+$('play').onclick = () => setPlay(!playing);
+$('reverse').onclick = () => setDir(-dir);
+$('rpm').oninput = e => { rpm = +e.target.value; $('rpmOut').textContent = rpm; };
+$('resetView').onclick = () => { camera.position.copy(CAM_HOME); controls.target.copy(TARGET_HOME); controls.update(); };
+let clearArm = 0;
+$('clear').onclick = () => {
+  const b = $('clear');
+  if (!clearArm) { b.textContent = 'Tap again to clear'; b.classList.add('warn'); clearArm = setTimeout(() => { clearArm = 0; b.textContent = 'Clear board'; b.classList.remove('warn'); }, 3000); return; }
+  clearTimeout(clearArm); clearArm = 0; b.textContent = 'Clear board'; b.classList.remove('warn');
+  allComps().forEach(removeComp); nextGear = 1; nextLink = 1; Object.keys(counters).forEach(k => counters[k] = 1);
+};
+
+let lastStatus = '';
+function updateStatus() {
+  let cls = 'warn', txt;
+  const driver = allComps().find(x => x.driver);
+  const total = allComps().length;
+  if (!total) { cls = 'idle'; txt = 'Drag a part onto the board to start'; }
+  else if (sim.handStuck) txt = stuckText(sim.handStuck);
+  else if (sim.jam && sim.jam.kind === 'end') txt = 'Stopped: ' + sim.jam.comp.label + ' reached the end of its ' + (sim.jam.comp.type === 'rack' ? 'rail' : 'track') + '. Pause, tap it and make it longer.';
+  else if (sim.jam && sim.jam.kind === 'link') txt = 'Locked: ' + sim.jam.comp.label + " can't follow. Reverse, or change a length or pin.";
+  else if (sim.beltBad) txt = sim.beltBad.label + ' can\u2019t run: ' + (Math.abs(sim.beltBad.a.c.z - sim.beltBad.b.c.z) > 0.01 ? 'its pulleys are at different heights.' : 'move its pulleys apart.');
+  else if (sim.jam && sim.jam.kind === 'snail') txt = 'Jammed: ' + sim.jam.comp.label + ' is a snail cam. It turns one way only, so the follower catches on the step. Press Reverse.';
+  else if (sim.jam && sim.jam.kind === 'held') txt = sim.jam.comp.label + ' is held by two fixed pivots, so it can\u2019t drive anything.';
+  else if (sim.jam) txt = 'Jammed: ' + sim.jam.comp.label + ' is pushed both ways by its meshed gears';
+  else if (sim.warn) txt = 'Stretched: ' + sim.warn.comp.label + " can't reach. Change its length or move a pin.";
+  else if (!playing) { cls = 'idle'; txt = 'Build mode: place and join parts. Press Play to run.'; }
+  else if (hand) { cls = 'ok'; txt = 'Moving by hand: ' + sim.linked.size + ' of ' + total + ' parts follow ' + hand.comp.label; }
+  else if (driver) { cls = 'ok'; txt = 'Moving: ' + sim.linked.size + ' of ' + total + ' parts linked to ' + driver.label; }
+  else { cls = 'idle'; txt = 'Playing: drag a gear or lever to work it by hand, or pause and tick Driver on one part.'; }
+  const key = cls + txt;
+  if (key !== lastStatus) { lastStatus = key; const s = $('status'); s.className = 'status ' + cls; s.textContent = txt; }
+}
+
+/* ---------- part thumbnails (3D) ---------- */
+const tR = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+const TW = 220, TH = 140; tR.setPixelRatio(1); tR.setSize(TW, TH, false);
+const tScene = new THREE.Scene();
+tScene.add(new THREE.HemisphereLight(0xffffff, 0x445566, 0.85));
+const tSun = new THREE.DirectionalLight(0xffffff, 0.8); tSun.position.set(3, 5, 6); tScene.add(tSun);
+const tCam = new THREE.PerspectiveCamera(32, TW / TH, 0.1, 50); tCam.position.set(0, 0.6, 5.2); tCam.lookAt(0, 0, 0);
+const tGear = { N: 20, axis: 'z', theta: 0, protrude: false, driver: false, group: new THREE.Group(), plateMat: thumbMetal };
+buildGear(tGear, true); tScene.add(tGear.group);
+const tLink = new THREE.Group();
+{ tLink.add(new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.26, 0.1), thumbMetal));
+  for (const x of [-1.2, 1.2]) { const cap = new THREE.Mesh(cylZ(0.13, 0.1, 24), thumbMetal); cap.position.x = x; tLink.add(cap); }
+  for (let i = 0; i < HOLES; i++) { const d = new THREE.Mesh(cylZ(0.075, 0.04, 20), pinMat); d.position.set(-1.2 + 2.4 * i / LAST, 0, 0.07); tLink.add(d); } }
+tScene.add(tLink);
+const thumbs = [[$('thumbGear'), tGear.group], [$('thumbLink'), tLink]];
+for (const [type, id] of [['pivot', 'thumbPivot'], ['slider', 'thumbSlider'], ['rack', 'thumbRack'], ['cam', 'thumbCam'], ['follower', 'thumbFollower'], ['pulley', 'thumbPulley']]) {
+  const x = { type, thumb: true, r: 0.9, mat: thumbMetal, group: new THREE.Group(), c: new V3(), theta: 0, ang: 0, profile: 'pear', kind: 'roller', psi: Math.PI / 2, node: newNode(new V2()) };
+  buildExtra(x);
+  if (x.guide) x.guide.position.y = 1.0;
+  if (x.block) x.block.position.x = 0.7;
+  const box = new THREE.Box3().setFromObject(x.group), size = box.getSize(new V3()), ctr = box.getCenter(new V3());
+  x.group.position.sub(ctr);
+  const holder = new THREE.Group(); holder.add(x.group); holder.scale.setScalar(1.7 / Math.max(size.x, size.y, size.z * 0.6));
+  tScene.add(holder); thumbs.push([$(id), holder]);
+}
+function drawThumbs(t) {
+  for (const [cv, obj] of thumbs) {
+    const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) continue;
+    const dpr = Math.min(devicePixelRatio, 2);
+    if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+    thumbs.forEach(([, o]) => o.visible = o === obj);
+    obj.rotation.y = reduceMotion ? -0.55 : Math.sin(t * 0.0006) * 0.7 - 0.2;
+    obj.rotation.x = -0.25;
+    if (obj === tGear.group) tGear.rotor.rotation.z = reduceMotion ? 0 : t * 0.0004;
+    tR.render(tScene, tCam);
+    const ctx = cv.getContext('2d'); ctx.clearRect(0, 0, cv.width, cv.height);
+    const s = Math.min(cv.width / TW, cv.height / TH);
+    ctx.drawImage(tR.domElement, (cv.width - TW * s) / 2, (cv.height - TH * s) / 2, TW * s, TH * s);
+  }
+}
+
+/* ---------- mechanisms unlocked ---------- */
+const GEAR_IC = '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M7 1h2l.4 2 1.3.6 1.7-1.2 1.4 1.4-1.2 1.7.6 1.3 2 .4v2l-2 .4-.6 1.3 1.2 1.7-1.4 1.4-1.7-1.2-1.3.6L9 15H7l-.4-2-1.3-.6-1.7 1.2-1.4-1.4 1.2-1.7L2.8 9.2 1 9V7l2-.4.6-1.3-1.2-1.7 1.4-1.4 1.7 1.2L6.6 3z M8 5.6a2.4 2.4 0 1 0 0 4.8 2.4 2.4 0 0 0 0-4.8z" fill-rule="evenodd"/></svg>';
+const LINK_IC = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 12 8 4l5 8"/><circle cx="3" cy="12" r="1.6" fill="currentColor"/><circle cx="8" cy="4" r="1.6"/><circle cx="13" cy="12" r="1.6" fill="currentColor"/></svg>';
+const LOCK_IC = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3.5" y="7" width="9" height="6.5" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>';
+const MECHS = [
+  { id: 'spur', name: 'Spur gear', ic: GEAR_IC, hint: 'Mesh two gears side by side.', fact: 'Meshed spur gears turn in opposite directions. Gear ratio = driven teeth : driver teeth.' },
+  { id: 'idler', name: 'Idler gear', ic: GEAR_IC, hint: 'Put a gear between two others.', fact: 'The idler makes the driver and driven gears turn the same way.' },
+  { id: 'train', name: 'Gear train', ic: GEAR_IC, hint: 'Mesh four or more gears together.', fact: 'A gear train can greatly increase or decrease speed or turning force.' },
+  { id: 'bevel', name: 'Bevel gear', ic: GEAR_IC, hint: 'Mesh two gears at right angles (use the Axis button).', fact: 'Bevel gears change the axis of rotation, here through 90°.' },
+  { id: 'linkage', name: 'Linkage', ic: LINK_IC, hint: 'Join two levers at a hole.', fact: 'A linkage is made by connecting levers together.' },
+  { id: 'fourbar', name: 'Four-bar linkage', ic: LINK_IC, hint: 'Join a lever between two parts that each turn about a fixed point (a gear, or a lever with one fixed pivot).', fact: 'Four links in a loop, the ground being one. Change the link lengths to change the motion.' },
+  { id: 'reverse', name: 'Reverse motion linkage', ic: LINK_IC, hint: 'Give a lever a fixed pivot in a middle hole, and join levers on both sides of it.', fact: 'Input and output move in opposite directions about the fixed pivot.' },
+  { id: 'crankslider', name: 'Crank and slider', ic: LINK_IC, fact: 'A crank and slider changes rotary motion into reciprocating motion, as in a car engine.' },
+  { id: 'rackpinion', name: 'Rack and pinion', ic: GEAR_IC, fact: 'A rack and pinion converts rotary motion into linear motion, as in car steering.' },
+  { id: 'beltpulley', name: 'Belt and pulley', ic: GEAR_IC, fact: 'A belt carries rotary motion between pulleys. Speed of driven pulley = speed of driver \u00d7 driver diameter \u00f7 driven diameter.' },
+  { id: 'camfollower', name: 'Cam and follower', ic: GEAR_IC, fact: 'A cam and follower converts rotary motion into reciprocating motion. The cam profile sets how the follower moves.' },
+  { id: 'parallel', name: 'Parallel motion linkage', ic: LINK_IC, hint: 'Two parallel levers, each with one fixed pivot, joined by two bars.', fact: 'The output moves the same way as the input, and the rods stay parallel.' },
+];
+// Progress is kept in a cookie, with a second copy in localStorage because some browsers refuse cookies inside an embedded page.
+const STORE = 'mb-unlocks';
+let keepsProgress = true;
+function readUnlocks() {
+  let ids = [];
+  try { ids = JSON.parse(localStorage.getItem(STORE) || '[]'); } catch (e) {}
+  try { const c = document.cookie.match(/(?:^|; )mb-unlocks=([^;]*)/); if (c) ids = ids.concat(c[1].split('.')); } catch (e) {}
+  return new Set(MECHS.map(m => m.id).filter(id => ids.includes(id)));
+}
+function saveUnlocks() {
+  const ids = [...unlocked], safe = location.protocol === 'http:' ? '' : '; SameSite=None; Secure; Partitioned';
+  try { localStorage.setItem(STORE, JSON.stringify(ids)); } catch (e) {}
+  try { document.cookie = STORE + '=' + ids.join('.') + '; Path=/; Max-Age=' + (ids.length ? 31536000 : 0) + safe; } catch (e) {}
+  // Google Sites serves pasted code from a new random address on every load, so nothing saved here survives a reload there.
+  keepsProgress = !/atari-embeds/.test(self.origin + location.href) && readUnlocks().size === ids.length;
+}
+let unlocked = readUnlocks();
+saveUnlocks();
+// A four-character code holds the 12 unlocks plus a check, so a mistyped code is refused.
+const CODE = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const codeFor = bits => { const c = (bits * 37 + 91) % 256, n = (bits ^ (c * 17 & 4095)) * 256 + c; return [15, 10, 5, 0].map(s => CODE[n >> s & 31]).join(''); };
+const progressCode = () => codeFor(MECHS.reduce((b, m, i) => b | (unlocked.has(m.id) ? 1 << i : 0), 0));
+function useCode(text) {
+  const want = text.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  for (let bits = 1; bits < 4096; bits++) if (codeFor(bits) === want) { MECHS.forEach((m, i) => { if (bits >> i & 1) unlocked.add(m.id); }); return true; }
+  return false;
+}
+function renderBadges(fresh) {
+  $('badges').innerHTML = MECHS.map(m => {
+    const on = unlocked.has(m.id), cls = 'badge' + (on ? ' on' : '') + (m.id === fresh ? ' fresh' : '');
+    if (!on) return '<div class="' + cls + '" id="badge-' + m.id + '"><span class="ic">' + LOCK_IC + '</span><b>' + m.name + '</b></div>';
+    const pic = tplThumbs[m.id] ? '<img src="' + tplThumbs[m.id] + '" alt="">' : '<span class="ic">' + m.ic + '</span>';
+    return '<button class="' + cls + '" id="badge-' + m.id + '" data-id="' + m.id + '" title="Drag onto the board to add a working ' + m.name.toLowerCase() + '" aria-label="' + m.name + ': drag onto the board, or press Enter to add it">' + pic + '<b>' + m.name + '</b></button>';
+  }).join('');
+  $('unlockCount').textContent = unlocked.size + ' of ' + MECHS.length + (unlocked.size ? ' · code ' + progressCode() : '');
+}
+const toastQ = []; let toastBusy = false, toastTimer = 0;
+function closeToast() { clearTimeout(toastTimer); $('toast').hidden = true; toastBusy = false; showToast(); }
+$('toast').addEventListener('click', closeToast);
+function showToast() {
+  if (toastBusy || !toastQ.length) return;
+  const m = toastQ.shift(); toastBusy = true; toastId = m.id;
+  $('toastName').textContent = m.name + ' unlocked'; $('toastFact').textContent = m.fact;
+  const t = $('toast'); t.hidden = true; void t.offsetWidth; t.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(closeToast, 3600);
+}
+function unlock(m) {
+  unlocked.add(m.id); saveUnlocks(); renderBadges(m.id);
+  const b = $('badge-' + m.id); if (b) b.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' });
+  toastQ.push(m); showToast();
+}
+$('unlockReset').onclick = () => { unlocked.clear(); saveUnlocks(); renderBadges(); };
+
+// Parts dragged in from "Mechanisms unlocked" carry tpl, and don't count towards new unlocks.
+function leverJoints(l) {
+  const out = [];
+  l.h.forEach((n, i) => {
+    if (!n) return;
+    if (n.fixed) out.push({ i, kind: 'ground' });
+    if (n.owner && n.owner.type !== 'pivot' && !n.owner.tpl) out.push({ i, kind: n.owner.type, other: n.owner });
+    if (n.pin && !n.pin.gear.tpl) out.push({ i, kind: 'gear', other: n.pin.gear });
+    linksAt(n).forEach(o => { if (o !== l && !o.tpl) out.push({ i, kind: 'lever', other: o }); });
+  });
+  return out;
+}
+const groundCount = l => l.h.filter(n => n && n.fixed).length;
+const leverAngle = l => Math.atan2(l.h[LAST].pos.y - l.h[0].pos.y, l.h[LAST].pos.x - l.h[0].pos.x);
+const isParallel = (a, b) => Math.abs(Math.sin(leverAngle(a) - leverAngle(b))) < 0.14;
+function detectMechanisms() {
+  const found = new Set(), adj = meshAdj();
+  const G = gears.filter(g => !g.tpl), Ls = links.filter(l => !l.tpl);
+  const mates = g => adj.get(g).filter(x => !x.g.tpl);
+  for (const g of G) {
+    for (const { g: o } of mates(g)) found.add(g.axis === o.axis ? 'spur' : 'bevel');
+    if (mates(g).filter(x => x.g.axis === g.axis).length >= 2) found.add('idler');
+  }
+  const seen = new Set();
+  for (const g of G) {
+    if (seen.has(g)) continue;
+    let n = 0; const q = [g]; seen.add(g);
+    while (q.length) {
+      const a = q.shift(); n++;
+      const next = [...mates(a).map(x => x.g), ...gears.filter(x => !x.tpl && (x.stackOn === a || a.stackOn === x))];
+      for (const b of next) if (!seen.has(b)) { seen.add(b); q.push(b); }
+    }
+    if (n >= 4) found.add('train');
+  }
+  const J = new Map(Ls.map(l => [l, leverJoints(l)]));
+  for (const l of Ls) {
+    const js = J.get(l);
+    if (js.some(j => j.kind === 'lever')) found.add('linkage');
+    // reverse motion: fixed pivot in a middle hole, something joined on each side of it
+    for (const f of js) if (f.kind === 'ground' && f.i > 0 && f.i < LAST &&
+      js.some(j => j.kind !== 'ground' && j.i < f.i) && js.some(j => j.kind !== 'ground' && j.i > f.i)) found.add('reverse');
+  }
+  // four-bar: a free coupler joined at two holes to two different parts that each turn about one fixed point
+  const grounded = b => b.type === 'gear' || b.type === 'pulley' || (b.type === 'link' && groundCount(b) === 1);
+  for (const B of Ls) {
+    if (groundCount(B)) continue;
+    const js = J.get(B).filter(j => j.kind !== 'ground' && grounded(j.other));
+    if (js.some(a => js.some(c => a.other !== c.other && a.i !== c.i))) found.add('fourbar');
+  }
+  // parallel motion: two parallel rockers (one fixed pivot each) joined by two bars
+  const rockers = Ls.filter(l => groundCount(l) === 1);
+  for (let a = 0; a < rockers.length; a++) for (let b = a + 1; b < rockers.length; b++) {
+    const P = rockers[a], Q = rockers[b];
+    if (!isParallel(P, Q)) continue;
+    const bars = Ls.filter(r => r !== P && r !== Q && !groundCount(r) && J.get(r).some(j => j.other === P) && J.get(r).some(j => j.other === Q));
+    if (bars.length >= 2) found.add('parallel');
+  }
+  // crank and slider: a connecting rod with one hole on a slider, another on a crank (gear pin, or a lever turning about one fixed pivot)
+  for (const l of Ls) {
+    const js = J.get(l);
+    if (js.some(j => j.kind === 'slider') && js.some(j => j.kind === 'gear' || (j.kind === 'lever' && groundCount(j.other) === 1))) found.add('crankslider');
+  }
+  for (const Rk of racks) if (!Rk.tpl && gears.some(g => !g.tpl && rackMeshed(Rk, g))) found.add('rackpinion');
+  for (const f of followers) if (!f.tpl && f.cam && !f.cam.tpl) found.add('camfollower');
+  for (const b of belts) if (!b.tpl && !b.a.tpl && !b.b.tpl && beltOK(b)) found.add('beltpulley');
+  return found;
+}
+
+/* ---------- finished mechanisms (templates) ----------
+   Each builds a complete, working version around point o and names its input part. */
+function circleMeet(P, r1, Q, r2) {
+  const d = P.distanceTo(Q), a = (r1 * r1 - r2 * r2 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, r1 * r1 - a * a));
+  const u = Q.clone().sub(P).divideScalar(d);
+  return new V2(P.x + a * u.x - h * u.y, P.y + a * u.y + h * u.x);
+}
+function gearRow(o, teeth) {
+  const total = teeth.reduce((s, N, i) => s + (i ? rp(teeth[i - 1]) + rp(N) : 0), 0);
+  let x = o.x - total / 2; const out = [];
+  teeth.forEach((N, i) => {
+    if (i) x += rp(teeth[i - 1]) + rp(N);
+    const g = createGear(N, x, o.y); if (i) alignPhase(g, out[i - 1]); out.push(g);
+  });
+  return out;
+}
+function joinLever(l, i, node) { l.h[i] = node; }
+const TPL = {
+  spur: o => { const g = gearRow(o, [20, 12]); return { parts: g, driver: g[0] }; },
+  idler: o => { const g = gearRow(o, [16, 12, 16]); return { parts: g, driver: g[0] }; },
+  train: o => { const g = gearRow(o, [16, 24, 12, 20]); return { parts: g, driver: g[0] }; },
+  bevel: o => {
+    const a = createGear(24, o.x - 0.5, o.y), b = createGear(16, 0, 0, 'x');
+    b.c.copy(snapPose(b, a, new V2(o.x + 9, o.y))); alignPhase(b, a);
+    return { parts: [a, b], driver: a };
+  },
+  linkage: o => {
+    const a = createLink(o.x - 2.2, o.y - 0.6, o.x + 0.2, o.y - 0.6); a.h[0].fixed = true;
+    const b = createLink(o.x + 0.2, o.y - 0.6, o.x + 1.9, o.y + 1.1); joinLever(b, 0, a.h[LAST]); b.L = 2.4;
+    return { parts: [a, b], driver: a };
+  },
+  fourbar: o => {
+    // Levers only: input lever and output lever each turn about a fixed pivot, joined by a coupler.
+    // The board between the two fixed pivots is the fourth link.
+    const Q1 = new V2(o.x - 1.6, o.y - 1.2), Q2 = new V2(o.x + 1.6, o.y - 1.2), P = new V2(Q1.x, Q1.y + 2.4);
+    const R = circleMeet(P, 3.0, Q2, 2.0);
+    const input = createLink(Q1.x, Q1.y, P.x, P.y); input.h[0].fixed = true; input.L = 2.4;
+    const coupler = createLink(P.x, P.y, R.x, R.y); coupler.L = 3.0;
+    const output = createLink(Q2.x, Q2.y, R.x, R.y); output.h[0].fixed = true; output.L = 2.0;
+    joinLever(coupler, 0, input.h[LAST]); joinLever(coupler, LAST, output.h[LAST]);
+    return { parts: [input, coupler, output], driver: input };
+  },
+  reverse: o => {
+    const m = createLink(o.x, o.y - 1.2, o.x, o.y + 1.2); m.h[2] = newNode(new V2(o.x, o.y), true);
+    const top = createLink(o.x - 2.4, o.y + 1.2, o.x, o.y + 1.2); joinLever(top, LAST, m.h[LAST]);
+    const bot = createLink(o.x, o.y - 1.2, o.x + 2.4, o.y - 1.2); joinLever(bot, 0, m.h[0]);
+    return { parts: [m, top, bot], driver: m };
+  },
+  crankslider: o => {
+    // crank turns full circle about a fixed pivot; connecting rod pushes the slider along its track
+    const Q = new V2(o.x - 2.2, o.y), P = new V2(Q.x - 1.2, Q.y), bx = P.x + 3.2;
+    const crank = createLink(Q.x, Q.y, P.x, P.y); crank.h[0].fixed = true; crank.L = 1.2; crank.rotate = true;
+    const sl = createExtra('slider', new V2(bx, o.y));
+    const rod = createLink(P.x, P.y, bx, o.y); rod.L = 3.2; joinLever(rod, 0, crank.h[LAST]); joinLever(rod, LAST, sl.node);
+    return { parts: [crank, rod, sl], driver: crank };
+  },
+  rackpinion: o => {
+    const Rk = createExtra('rack', new V2(o.x, o.y - 0.6));
+    const g = createGear(20, o.x, o.y - 0.6 + rp(20)); alignGearToRack(g, Rk);
+    return { parts: [g, Rk], driver: Rk };
+  },
+  beltpulley: o => {
+    // guidebook example: a 120 mm driver pulley runs a 240 mm driven pulley, VR = 1/2
+    const a = createExtra('pulley', new V2(o.x - 2.0, o.y), { r: 0.6 }), b = createExtra('pulley', new V2(o.x + 1.4, o.y), { r: 1.2 });
+    const belt = createBelt(a, b);
+    return { parts: [a, b, belt], driver: a };
+  },
+  camfollower: o => {
+    const cam = createExtra('cam', new V2(o.x, o.y - 0.8), { profile: 'pear' });
+    const f = createExtra('follower', new V2(o.x, o.y + 0.5), { kind: 'roller', psi: Math.PI / 2 }); f.cam = cam;
+    return { parts: [cam, f], driver: cam };
+  },
+  parallel: o => {
+    const P = createLink(o.x - 1.2, o.y - 1.2, o.x - 1.2, o.y + 1.2); P.h[2] = newNode(new V2(o.x - 1.2, o.y), true);
+    const Q = createLink(o.x + 1.2, o.y - 1.2, o.x + 1.2, o.y + 1.2); Q.h[2] = newNode(new V2(o.x + 1.2, o.y), true);
+    const top = createLink(o.x - 1.2, o.y + 1.2, o.x + 1.2, o.y + 1.2); joinLever(top, 0, P.h[LAST]); joinLever(top, LAST, Q.h[LAST]);
+    const bot = createLink(o.x - 1.2, o.y - 1.2, o.x + 1.2, o.y - 1.2); joinLever(bot, 0, P.h[0]); joinLever(bot, LAST, Q.h[0]);
+    return { parts: [P, Q, top, bot], driver: P };
+  },
+};
+function buildTemplate(id, o) {
+  const r = TPL[id](o); r.id = id;
+  r.parts.forEach(c => c.tpl = id);
+  refreshPickables(); return r;
+}
+function moveTemplate(r, d) {
+  const nodes = new Set();
+  r.parts.forEach(c => {
+    if (c.type === 'gear') { c.c.x += d.x; c.c.y += d.y; }
+    else if (c.type === 'link') c.h.forEach(n => n && nodes.add(n));
+    else if (c.type !== 'belt') { c.c.x += d.x; c.c.y += d.y; if (c.node) nodes.add(c.node); }
+  });
+  nodes.forEach(n => n.pos.add(d));
+}
+function finishTemplate(r) {
+  const m = MECHS.find(x => x.id === r.id);
+  // the new mechanism arrives ready to run, so its input part becomes the driver
+  setDriver(r.driver, true);
+  select(null);
+  flash(m.name + ' added. ' + r.driver.label + ' is now the driver. Press Play to run it.', 3000);
+}
+
+// Pictures of each finished mechanism for the cards, rendered once (and again when the theme changes).
+const tplThumbs = {};
+const tplCam = new THREE.PerspectiveCamera(30, TW / TH, 0.1, 300);
+function renderTplThumbs() {
+  const keepG = nextGear, keepL = nextLink, keepC = { ...counters };
+  const hidden = scene.children.filter(o => o.visible && !o.isLight);
+  hidden.forEach(o => o.visible = false);
+  const bg = scene.background; scene.background = null;
+  for (const m of MECHS) {
+    const r = buildTemplate(m.id, new V2(300, 0));
+    markDriver(r.driver, true);
+    updateTransforms();
+    // Frame only what is drawn: hidden pivot posts and invisible tap targets would throw the fit off.
+    const box = new THREE.Box3();
+    const walk = o => {
+      if (!o.visible) return;
+      if (o.isMesh && o.material !== hitMat) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); box.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld)); }
+      o.children.forEach(walk);
+    };
+    r.parts.forEach(c => { c.group.updateMatrixWorld(true); walk(c.group); });
+    const ctr = box.getCenter(new V3()), size = box.getSize(new V3());
+    const fit = Math.max(size.x / (TW / TH), size.y);
+    const dist = fit / (2 * Math.tan(15 * Math.PI / 180)) * 1.12 + size.z;
+    tplCam.position.copy(ctr).add(new V3(0.2, 0.3, 1).normalize().multiplyScalar(dist)); tplCam.lookAt(ctr);
+    tR.render(scene, tplCam);
+    try { tplThumbs[m.id] = tR.domElement.toDataURL('image/png'); } catch (e) {}
+    r.parts.forEach(removeComp);
+  }
+  hidden.forEach(o => o.visible = true); scene.background = bg;
+  nextGear = keepG; nextLink = keepL; Object.assign(counters, keepC);
+  renderBadges();
+}
+
+// Drag a card up onto the board (or press Enter on it) to add the finished mechanism.
+$('badges').addEventListener('pointerdown', ev => {
+  const b = ev.target.closest('.badge.on'); if (!b || ev.button !== 0) return;
+  ev.preventDefault();
+  if (playing) { setPlay(false); flash('Paused so you can build. Press Play to run it again.', 2400); }
+  pal = { tpl: b.dataset.id, sx: ev.clientX, sy: ev.clientY, moved: false, comp: null, built: null, label: MECHS.find(x => x.id === b.dataset.id).name };
+});
+$('badges').addEventListener('click', ev => {
+  const b = ev.target.closest('.badge.on'); if (!b || ev.detail !== 0) return;
+  if (playing) setPlay(false);
+  const r = canvas.getBoundingClientRect();
+  finishTemplate(buildTemplate(b.dataset.id, planePoint(r.left + r.width / 2, r.top + r.height / 2) || new V2()));
+});
+function tplMove(ev) {
+  if (!pal.moved && Math.hypot(ev.clientX - pal.sx, ev.clientY - pal.sy) > 5) { pal.moved = true; closeMenu(); }
+  if (!pal.moved) return;
+  if (inCanvas(ev.clientX, ev.clientY)) {
+    ghost.hidden = true;
+    const pt = planePoint(ev.clientX, ev.clientY, 0); if (!pt) return;
+    if (!pal.built) { pal.built = buildTemplate(pal.tpl, pt); pal.comp = pal.built.parts[0]; pal.last = pt; }
+    else { moveTemplate(pal.built, pt.clone().sub(pal.last)); pal.last = pt; }
+  } else {
+    if (pal.built) { pal.built.parts.forEach(removeComp); pal.built = null; pal.comp = null; }
+    ghost.hidden = false; ghost.textContent = pal.label;
+    ghost.style.left = ev.clientX + 'px'; ghost.style.top = ev.clientY + 'px';
+  }
+}
+let detectTick = 0;
+function checkUnlocks() {
+  if ((drag && drag.moved) || pal || ++detectTick % 20) return;
+  const found = detectMechanisms();
+  MECHS.forEach(m => { if (found.has(m.id) && !unlocked.has(m.id)) unlock(m); });
+}
+renderBadges();
+
+/* ---------- landing page and one page per mechanism ---------- */
+const PAGES = {
+  spur: { grp: 'Gears', io: ['rot', 'rot'], use: 'Clocks and toy car gearboxes.', ask: 'Change the number of teeth on one gear. Which way does the speed of the other gear change?' },
+  idler: { grp: 'Gears', io: ['rot', 'rot'], use: 'Rollers in a printer that must turn the same way.', ask: 'Change the teeth on the middle gear only. Does the last gear change speed?' },
+  train: { grp: 'Gears', io: ['rot', 'rot'], use: 'Mechanical clocks and machine gearboxes.', ask: 'Can you arrange four gears so the last one turns as slowly as possible?' },
+  bevel: { grp: 'Gears', io: ['rot', 'rot'], use: 'Hand drills and hand whisks.', ask: 'Which way does the output shaft point compared with the input shaft?' },
+  rackpinion: { grp: 'Racks, belts, cams and cranks', io: ['rot', 'lin'], use: 'Car steering, and the handle that lowers a pillar drill.', ask: 'This model drives the rack and turns the gear. What happens if you turn the gear by hand instead?' },
+  beltpulley: { grp: 'Racks, belts, cams and cranks', io: ['rot', 'rot'], use: 'Pillar drills and some washing machines.', ask: 'Switch the belt from open to crossed. What changes?' },
+  camfollower: { grp: 'Racks, belts, cams and cranks', io: ['rot', 'rec'], use: 'Moving toys (automata) and engine valves.', ask: 'Try each cam profile. Which one lifts the follower slowly and then drops it?' },
+  crankslider: { grp: 'Racks, belts, cams and cranks', io: ['rot', 'rec'], use: 'Power hacksaws. In a car engine it works the other way round, from piston to crank.', ask: 'Make the crank longer. How far does the slider travel now?' },
+  linkage: { grp: 'Linkages', io: ['osc', 'osc'], use: 'Folding umbrellas and adjustable desk lamps.', ask: 'Which joints are fixed pivots and which are moving joints?' },
+  fourbar: { grp: 'Linkages', io: ['osc', 'osc'], use: 'Windscreen wipers.', ask: 'Change the length of one lever. How does the output swing change?' },
+  reverse: { grp: 'Linkages', io: ['osc', 'osc'], use: 'Folding clothes racks.', ask: 'Move the fixed pivot away from the middle. Which side moves further?' },
+  parallel: { grp: 'Linkages', io: ['osc', 'osc'], use: 'Toolboxes with trays that stay level as they open.', ask: 'What happens if the two upright levers are different lengths?' },
+};
+const HOW = {
+  crankslider: 'Join a lever to a slider at one end, and to a turning crank at the other. The crank can be a gear pin, or a lever with one fixed pivot.',
+  rackpinion: 'Bring a gear to the teeth of a rack.',
+  beltpulley: 'Place two pulleys, then add a belt between them.',
+  camfollower: 'Drag a follower next to a cam.',
+};
+const MOTION = {
+  rot: ['Rotary', '<path d="M31 14a12.500 12.500 0 1 0 1.500 6"/><path d="M32 7v8h-8"/>'],
+  osc: ['Oscillating', '<path d="M7 25a14 14 0 0 1 26 0"/><path d="M6 17v9h8M34 17v9h-8"/>'],
+  rec: ['Reciprocating', '<path d="M6 20h28M12 13l-7 7 7 7M28 13l7 7-7 7"/>'],
+  lin: ['Linear', '<path d="M5 20h29M27 13l7 7-7 7"/>'],
+};
+const motion = k => '<div><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">' + MOTION[k][1] + '</svg>' + MOTION[k][0] + '</div>';
+const ORDER = [...new Set(Object.values(PAGES).map(p => p.grp))].flatMap(g => MECHS.filter(m => PAGES[m.id].grp === g));
+let view = 'home', page = null, demo = null, toastId = null;
+
+function renderHome() {
+  const n = unlocked.size;
+  $('tally').textContent = n === MECHS.length ? 'All ' + n + ' unlocked' : n + ' of ' + MECHS.length + ' unlocked';
+  $('pegs').innerHTML = ORDER.map(m => '<i' + (unlocked.has(m.id) ? ' class="on"' : '') + '></i>').join('');
+  $('codeSay').innerHTML = n ? 'Your progress code is <b>' + progressCode() + '</b> ' + (keepsProgress ? 'Use it to carry your unlocks to another device.' : 'Write it down before you leave. This site forgets your unlocks when the page reloads.') : 'Unlock a mechanism to get a progress code.';
+  $('savedSay').textContent = keepsProgress ? 'Progress is saved in this browser, with no names.' : 'Your code holds only which mechanisms are unlocked, with no names.';
+  $('groups').innerHTML = [...new Set(ORDER.map(m => PAGES[m.id].grp))].map(g => '<section class="grp"><h2>' + g + '</h2><div class="cards">' +
+    ORDER.filter(m => PAGES[m.id].grp === g).map(m => {
+      const on = unlocked.has(m.id);
+      return '<button class="card' + (on ? '' : ' off') + '" id="card-' + m.id + '" data-id="' + m.id + '"><span class="pic">' + (on ? '<img src="' + tplThumbs[m.id] + '" alt="">' : LOCK_IC) + '</span><b>' + m.name + '</b><span>' + (on ? 'Unlocked' : 'Locked. See how to unlock it') + '</span></button>';
+    }).join('') + '</div></section>').join('');
+}
+function renderPage() {
+  const m = page, on = unlocked.has(m.id), p = PAGES[m.id];
+  $('dctl').hidden = !on;
+  if (!on) $('demo').innerHTML = LOCK_IC;
+  $('info').innerHTML = '<span class="state' + (on ? ' on' : '') + '">' + (on ? 'Unlocked' : 'Locked') + '</span><h1>' + m.name + '</h1>' + (on
+    ? '<p>' + m.fact + '</p><div class="io">' + motion(p.io[0]) + '<span>to</span>' + motion(p.io[1]) + '</div><div><h2>Where you see it</h2><p>' + p.use + '</p></div><div><h2>Try this on the board</h2><p>' + p.ask + '</p></div>'
+    : '<div><h2>How to unlock it</h2><p>' + (HOW[m.id] || m.hint) + '</p></div><p>Build it yourself from the parts. When it is joined up correctly, this page opens.</p><button class="btn primary" id="pBoard">Open the board</button>');
+  if (!on) $('pBoard').onclick = () => go('board');
+}
+function go(v, m) {
+  stopDemo(); hand = null; closeMenu();
+  view = v; page = m || null; document.body.dataset.view = v;
+  if (v === 'home') renderHome();
+  if (v === 'mech') { renderPage(); if (unlocked.has(m.id)) startDemo(m.id); }
+  if (v === 'board') resize();
+  document.body.scrollTop = 0; window.scrollTo(0, 0);
+}
+// The working model borrows the board's simulation: the student's own parts are put aside, then given back.
+function startDemo(id) {
+  demo = { keep: { gears, links, pivots, sliders, racks, cams, followers, pulleys, belts, selected, playing, dir, rpm, sim, nextGear, nextLink, counters: { ...counters } }, bg: scene.background };
+  gears = []; links = []; pivots = []; sliders = []; racks = []; cams = []; followers = []; pulleys = []; belts = [];
+  selected = null; playing = true; dir = 1; rpm = 10;
+  const r = demo.r = buildTemplate(id, new V2(300, 0)); setDriver(r.driver, true);
+  // run one full turn first, so the picture is framed around everything that moves
+  const box = new THREE.Box3();
+  const walk = o => {
+    if (!o.visible) return;
+    if (o.isMesh && o.material !== hitMat && o.geometry.attributes.position) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); box.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld)); }
+    o.children.forEach(walk);
+  };
+  for (let i = 0; i < 60; i++) { step(0.1); updateTransforms(); r.parts.forEach(c => { c.group.updateMatrixWorld(true); walk(c.group); }); }
+  const ctr = box.getCenter(new V3()), size = box.getSize(new V3()), dist = Math.max(size.x / 1.6, size.y) / (2 * Math.tan(15 * Math.PI / 180)) * 1.12 + size.z;
+  tR.setSize(960, 600, false); tplCam.aspect = 1.6; tplCam.updateProjectionMatrix();
+  tplCam.position.copy(ctr).add(new V3(0.2, 0.3, 1).normalize().multiplyScalar(dist)); tplCam.lookAt(ctr);
+  $('demo').replaceChildren(tR.domElement);
+  playing = !reduceMotion; $('dPlay').textContent = playing ? 'Pause' : 'Play';
+  drawDemo(0);
+}
+function drawDemo(dt) {
+  step(dt); updateTransforms();
+  board.visible = grid.visible = false; scene.background = null;
+  tR.render(scene, tplCam);
+  board.visible = grid.visible = true; scene.background = demo.bg;
+}
+function stopDemo() {
+  if (!demo) return;
+  demo.r.parts.forEach(removeComp);
+  const k = demo.keep;
+  ({ gears, links, pivots, sliders, racks, cams, followers, pulleys, belts, selected, playing, dir, rpm, sim, nextGear, nextLink } = k);
+  Object.assign(counters, k.counters);
+  demo = null; tR.domElement.remove(); refreshPickables();
+  tR.setSize(TW, TH, false); tplCam.aspect = TW / TH; tplCam.updateProjectionMatrix();
+}
+const hop = d => go('mech', ORDER[(ORDER.indexOf(page) + d + ORDER.length) % ORDER.length]);
+$('groups').onclick = e => { const c = e.target.closest('.card'); if (c) go('mech', MECHS.find(m => m.id === c.dataset.id)); };
+$('goBoard').onclick = () => go('board');
+$('toHome').onclick = $('mBack').onclick = () => go('home');
+$('mPrev').onclick = () => hop(-1); $('mNext').onclick = () => hop(1);
+$('dPlay').onclick = () => { playing = !playing; $('dPlay').textContent = playing ? 'Pause' : 'Play'; };
+$('dRev').onclick = () => { dir = -dir; };
+$('dBuild').onclick = () => { const id = page.id; go('board'); setPlay(false); finishTemplate(buildTemplate(id, new V2(TARGET_HOME.x, 2.4))); };
+$('toastGo').onclick = e => { e.stopPropagation(); const m = MECHS.find(x => x.id === toastId); closeToast(); if (m) go('mech', m); };
+$('codeForm').onsubmit = e => {
+  e.preventDefault();
+  const ok = useCode($('codeIn').value);
+  if (ok) { saveUnlocks(); renderBadges(); $('codeIn').value = ''; renderHome(); }
+  $('codeMsg').textContent = ok ? 'Unlocks restored.' : 'That code does not work. Check each character.';
+};
+let wipeArm = 0;
+$('startOver').onclick = () => {
+  const b = $('startOver'), rest = () => { wipeArm = 0; b.textContent = 'Clear my progress'; };
+  if (!wipeArm) { b.textContent = 'Tap again to lock everything'; wipeArm = setTimeout(rest, 3000); return; }
+  clearTimeout(wipeArm); rest(); unlocked.clear(); saveUnlocks(); renderBadges(); renderHome();
+};
+
+/* ---------- theme watching ---------- */
+applyTheme();
+const onTheme = () => { stopDemo(); applyTheme(); renderTplThumbs(); go(view, page); };
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', onTheme);
+new MutationObserver(onTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+/* ---------- example mechanism ---------- */
+(function seed() {
+  const A = createGear(24, -2.4, 0.2); A.driver = true; buildGear(A);
+  createGear(16, 1.6, 0.6);
+  createLink(-2.6, -3, -0.2, -3);
+  createLink(1.0, -2.6, 3.4, -2.6);
+  refreshPickables();
+})();
+setPlay(playing);
+resize();
+renderTplThumbs();
+go('home');
+
+/* ---------- loop ---------- */
+let last = performance.now(), menuTick = 0, thumbTick = 0;
+// follower displacement against cam rotation, like the guidebook's displacement-rotation graph
+function drawGraph() {
+  const sel = selected;
+  const f = (sel && sel.type === 'follower' && sel.cam) ? sel : (sel && sel.type === 'cam' && followers.find(x => x.cam === sel)) || followers.find(x => x.cam && !x.tpl) || followers.find(x => x.cam);
+  const el = $('graph');
+  if (!f) { el.hidden = true; return; }
+  el.hidden = false;
+  $('graphTitle').textContent = f.label + ' on ' + f.cam.label + ' (' + f.cam.profile + ' cam)';
+  const cv = $('graphCv'), dpr = Math.min(devicePixelRatio, 2), W = cv.clientWidth, H = cv.clientHeight;
+  if (!W || !H) return;
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+  const N = 120, ys = [];
+  for (let i = 0; i <= N; i++) ys.push(followerBase(f, dir * i / N * TAU));
+  const lo = Math.min(...ys), hi = Math.max(...ys), span = Math.max(0.05, hi - lo);
+  const L = 26, Rm = 6, T = 6, B = 16, X = v => L + v * (W - L - Rm), Y = v => T + (1 - (v - lo) / span) * (H - T - B);
+  ctx.strokeStyle = graphCol.line; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(L, T); ctx.lineTo(L, H - B); ctx.lineTo(W - Rm, H - B); ctx.stroke();
+  for (const q of [0.25, 0.5, 0.75, 1]) { ctx.beginPath(); ctx.moveTo(X(q), H - B); ctx.lineTo(X(q), H - B + 3); ctx.stroke(); }
+  ctx.fillStyle = graphCol.muted; ctx.font = '10px ' + cssVar('--f-mono'); ctx.textAlign = 'center';
+  [[0, '0°'], [0.5, '180°'], [1, '360°']].forEach(([q, t]) => ctx.fillText(t, Math.min(Math.max(X(q), L + 8), W - 14), H - 3));
+  ctx.save(); ctx.translate(10, (T + H - B) / 2); ctx.rotate(-Math.PI / 2); ctx.fillText('Lift', 0, 0); ctx.restore();
+  ctx.strokeStyle = graphCol.cam; ctx.lineWidth = 2; ctx.beginPath();
+  ys.forEach((y, i) => i ? ctx.lineTo(X(i / N), Y(y)) : ctx.moveTo(X(0), Y(y))); ctx.stroke();
+  const x = mod(dir * f.cam.theta, TAU) / TAU, y = followerBase(f, f.cam.theta);
+  ctx.strokeStyle = graphCol.muted; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(X(x), T); ctx.lineTo(X(x), H - B); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = graphCol.accent; ctx.beginPath(); ctx.arc(X(x), Y(y), 4, 0, TAU); ctx.fill();
+}
+function frame(t) {
+  const dt = Math.min(0.05, (t - last) / 1000); last = t;
+  if (view !== 'board') { if (demo) drawDemo(dt); requestAnimationFrame(frame); return; }
+  const editing = (drag && drag.moved && !drag.empty) || (pal && pal.comp);
+  step(editing ? 0 : dt);
+  updateTransforms();
+  controls.update();
+  placeMenu();
+  if (!menu.hidden && ++menuTick % 15 === 0) fillMenu();
+  updateStatus();
+  checkUnlocks();
+  if (++thumbTick % 2 === 0) drawThumbs(t);
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+})();
+</script>
+
+</body>
+</html>
