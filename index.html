@@ -125,6 +125,9 @@ label.row input{accent-color:var(--accent);width:16px;height:16px;margin:0}
 @media (prefers-reduced-motion:reduce){.hint{transition:none}}
 </style>
 <style>
+.fullbar{margin:0;max-width:none!important;padding:12px var(--gut);background:var(--warn-bg);color:var(--warn-ink);font-size:15px;line-height:1.4}
+.fullbar a{color:inherit;font-weight:700}
+[data-full] a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
 /* page reset */
 [hidden]{display:none!important}
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box;height:100%}
@@ -141,6 +144,7 @@ img{max-width:100%}
     <div><span class="tally" id="tally"></span><div class="pegs" id="pegs" aria-hidden="true"></div><button class="btn" id="goBoard">Open the board</button></div>
   </div>
   <form class="codebar" id="codeForm"><p id="codeSay"></p><label for="codeIn">Have a code?</label><input id="codeIn" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="4 characters"><button class="btn">Get my unlocks back</button><span id="codeMsg" role="status"></span></form>
+  <p class="fullbar" data-full hidden>On an iPad, this page can forget your unlocks. <a target="_blank" rel="noopener">Open the full page to keep them</a></p>
   <div id="groups"></div>
   <div class="foot"><span id="savedSay"></span><button class="link-btn" id="startOver">Clear my progress</button><span>Created with AI (Claude). Checked and adapted by Site Owner EdP.</span></div>
 </main>
@@ -160,6 +164,7 @@ img{max-width:100%}
     </div>
     <div class="controls">
       <button class="btn" id="toHome">All mechanisms</button>
+      <span data-full hidden><a class="btn" target="_blank" rel="noopener">Full page, keeps unlocks</a></span>
       <button class="btn primary" id="play" aria-label="Pause"><svg viewBox="0 0 16 16" fill="currentColor" id="playIcon"><rect x="3" y="2" width="3.5" height="12" rx="1"/><rect x="9.5" y="2" width="3.5" height="12" rx="1"/></svg><span id="playLbl">Pause</span></button>
       <button class="btn" id="reverse" title="Reverse driver direction"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M13 8a5 5 0 1 1-1.5-3.6"/><path d="M12 1.8v3h-3"/></svg><span id="revLbl">Anticlockwise</span></button>
       <div class="rpm"><label for="rpm">RPM</label><input type="range" id="rpm" min="1" max="30" value="8"><output id="rpmOut">8</output></div>
@@ -2565,6 +2570,22 @@ $('startOver').onclick = () => {
   clearTimeout(wipeArm); rest(); unlocked.clear(); saveUnlocks(); renderBadges(); renderHome();
 };
 
+/* ---------- iPad: full page ---------- */
+// Safari keeps an embedded page's storage only in memory (webkit.org/tracking-prevention), so there we link to the page on its own.
+// The link carries the progress code, so unlocks made in the embedded page come along.
+const needsFullPage = self !== top && /^Apple/.test(navigator.vendor) && !/atari-embeds/.test(self.origin + location.href);
+document.querySelectorAll('[data-full]').forEach(box => {
+  box.hidden = !needsFullPage;
+  const a = box.querySelector('a');
+  const aim = () => { a.href = location.pathname + (view === 'board' ? '?view=board' : '') + (unlocked.size ? '#code=' + progressCode() : ''); };
+  aim(); a.addEventListener('pointerdown', aim); a.addEventListener('click', aim);
+});
+const carried = location.hash.match(/^#code=(\w{4})$/);
+if (carried) {
+  if (useCode(carried[1])) { saveUnlocks(); renderBadges(); }
+  history.replaceState(null, '', location.pathname + location.search);
+}
+
 /* ---------- theme watching ---------- */
 applyTheme();
 const onTheme = () => { stopDemo(); applyTheme(); renderTplThumbs(); go(view, page); };
@@ -2582,7 +2603,7 @@ new MutationObserver(onTheme).observe(document.documentElement, { attributes: tr
 setPlay(playing);
 resize();
 renderTplThumbs();
-go('home');
+go(new URLSearchParams(location.search).get('view') === 'board' ? 'board' : 'home');
 
 /* ---------- loop ---------- */
 let last = performance.now(), menuTick = 0, thumbTick = 0;
