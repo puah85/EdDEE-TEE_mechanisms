@@ -156,7 +156,6 @@ img{max-width:100%}
     <div class="brand">
       <h1>Mechanism Board</h1>
       <p>Pause to build: place and join parts. Play to run: drive it, or work it by hand.</p>
-      <p>Made by EdP in collaboration with AI (Claude).</p>
     </div>
     <div class="controls">
       <button class="btn" id="toHome">All mechanisms</button>
@@ -247,9 +246,11 @@ img{max-width:100%}
     </div>
     <div class="badges" id="badges"></div>
   </section>
+  <p class="credit">Made by EdP in collaboration with AI (Claude).</p>
 </div>
 <style>
-.app{grid-template-rows:auto minmax(0,1fr) auto}
+.app{grid-template-rows:auto minmax(0,1fr) auto auto}
+.credit{margin:0;font-size:.8rem;color:var(--muted)}
 .msec{display:flex;flex-direction:column;gap:6px}
 .parts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .part canvas{height:68px}
@@ -289,7 +290,7 @@ img{max-width:100%}
 .toast span:last-child{font-size:.84rem;color:var(--muted);line-height:1.35}
 @keyframes drop{from{transform:translate(-50%,-10px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
 @media (prefers-reduced-motion:reduce){.toast,.badge.fresh{animation:none}}
-@media (max-width:760px){.app{grid-template-rows:auto auto auto}.unlock-tip{display:none}.parts{grid-template-columns:repeat(4,1fr)}.graph{width:190px}.graph canvas{height:84px}}
+@media (max-width:760px){.app{grid-template-rows:auto auto auto auto}.unlock-tip{display:none}.parts{grid-template-columns:repeat(4,1fr)}.graph{width:190px}.graph canvas{height:84px}}
 .axis-btn{border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);border-radius:999px;height:26px;min-width:64px;padding:0 10px;cursor:pointer;font-family:var(--f-mono);font-size:.8rem;display:inline-flex;align-items:center;gap:6px;justify-content:center}
 .axis-btn::before{content:"⟳";font-family:var(--f-body)}
 </style>
