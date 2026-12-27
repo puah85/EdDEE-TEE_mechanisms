@@ -142,7 +142,7 @@ img{max-width:100%}
   </div>
   <form class="codebar" id="codeForm"><p id="codeSay"></p><label for="codeIn">Have a code?</label><input id="codeIn" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="4 characters"><button class="btn">Get my unlocks back</button><span id="codeMsg" role="status"></span></form>
   <div id="groups"></div>
-  <div class="foot"><span id="savedSay"></span><button class="link-btn" id="startOver">Clear my progress</button><span>Created with AI (Claude). Checked and adapted by Site Owner EdP.</span></div>
+  <div class="foot"><span id="savedSay"></span><button class="link-btn" id="startOver">Clear my progress</button></div>
 </main>
 <main id="mech" class="view">
   <div class="mtop"><button class="btn" id="mBack">All mechanisms</button><button class="btn" id="mPrev">Previous</button><button class="btn" id="mNext">Next</button></div>
@@ -150,7 +150,6 @@ img{max-width:100%}
     <div><div class="demo" id="demo"></div><div class="dctl" id="dctl"><button class="btn primary" id="dPlay">Pause</button><button class="btn" id="dRev">Reverse</button><button class="btn" id="dBuild">Put it on the board</button></div></div>
     <div class="info" id="info"></div>
   </div>
-  <div class="foot"><span>Created with AI (Claude).</span></div>
 </main>
 <div class="app">
   <header class="top">
@@ -247,11 +246,9 @@ img{max-width:100%}
     </div>
     <div class="badges" id="badges"></div>
   </section>
-  <p class="credit">Made by EdP in collaboration with AI (Claude).</p>
 </div>
 <style>
-.app{grid-template-rows:auto minmax(0,1fr) auto auto}
-.credit{margin:0;font-size:.8rem;color:var(--muted)}
+.app{grid-template-rows:auto minmax(0,1fr) auto}
 .msec{display:flex;flex-direction:column;gap:6px}
 .parts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .part canvas{height:68px}
@@ -291,7 +288,7 @@ img{max-width:100%}
 .toast span:last-child{font-size:.84rem;color:var(--muted);line-height:1.35}
 @keyframes drop{from{transform:translate(-50%,-10px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
 @media (prefers-reduced-motion:reduce){.toast,.badge.fresh{animation:none}}
-@media (max-width:760px){.app{grid-template-rows:auto auto auto auto}.unlock-tip{display:none}.parts{grid-template-columns:repeat(4,1fr)}.graph{width:190px}.graph canvas{height:84px}}
+@media (max-width:760px){.app{grid-template-rows:auto auto auto}.unlock-tip{display:none}.parts{grid-template-columns:repeat(4,1fr)}.graph{width:190px}.graph canvas{height:84px}}
 .axis-btn{border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);border-radius:999px;height:26px;min-width:64px;padding:0 10px;cursor:pointer;font-family:var(--f-mono);font-size:.8rem;display:inline-flex;align-items:center;gap:6px;justify-content:center}
 .axis-btn::before{content:"⟳";font-family:var(--f-body)}
 </style>
